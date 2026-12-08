@@ -4,7 +4,7 @@ import { CONFIG, USE_MOCK } from '../lib/config.js';
 import { ymd, defaultReceiptTarget } from '../lib/dates.js';
 import { compressImage, blobToBase64, fmtBytes } from '../lib/image.js';
 import { ocrReceipt } from '../lib/ai.js';
-import { google } from '../lib/google.js';
+import { google, hasValidToken } from '../lib/google.js';
 import { RECEIPT_TARGETS, receiptFileName, receiptPermission, submitReceipt, queueItems, flushQueue, removeQueueItem } from '../lib/offline.js';
 import { onDbChange } from '../lib/db.js';
 
@@ -57,7 +57,13 @@ export default function Receipt({ ctx }) {
 
   const runOcr = async () => {
     if (!blob) return;
-    setBusy('AI 辨識中…'); setMsg(null); setOcrMsg(null);
+    setMsg(null); setOcrMsg(null);
+    // AI Proxy 只接受已登入隊員：未登入或登入已過期時先請使用者登入
+    if (!USE_MOCK && CONFIG.aiProxyUrl && !hasValidToken()) {
+      try { await ctx.login(); } catch { /* 由 App 顯示錯誤 */ }
+      if (!hasValidToken()) { setOcrMsg({ type: 'err', text: '請先登入 Google（右上角「登入」）才能使用 AI 辨識。' }); return; }
+    }
+    setBusy('AI 辨識中…');
     try {
       let r;
       if (USE_MOCK && !CONFIG.aiProxyUrl) {

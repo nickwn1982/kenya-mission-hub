@@ -7,7 +7,7 @@ const SCOPES = [
   'https://www.googleapis.com/auth/spreadsheets',   // 收支表新增一列
 ].join(' ');
 
-const TOKEN_KEY = 'kmh.token'; // sessionStorage：關閉 App 即失效，不落地 localStorage
+const TOKEN_KEY = 'kmh.token'; // localStorage：PWA 關掉重開仍保留，最長 1 小時（Google Token 本身效期）後自動失效
 let tokenClient = null;
 let token = null;
 
@@ -26,7 +26,7 @@ function loadGis() {
 function restore() {
   if (token) return token;
   try {
-    const t = JSON.parse(sessionStorage.getItem(TOKEN_KEY) || 'null');
+    const t = JSON.parse(localStorage.getItem(TOKEN_KEY) || 'null');
     if (t && t.expiresAt > Date.now() + 60_000) token = t;
   } catch { /* ignore */ }
   return token;
@@ -45,7 +45,7 @@ export async function signIn({ prompt = '' } = {}) {
       callback: (resp) => {
         if (resp.error) return reject(new Error(resp.error_description || resp.error));
         token = { access: resp.access_token, expiresAt: Date.now() + (resp.expires_in - 30) * 1000 };
-        sessionStorage.setItem(TOKEN_KEY, JSON.stringify(token));
+        localStorage.setItem(TOKEN_KEY, JSON.stringify(token));
         resolve(token);
       },
       error_callback: (e) => reject(new Error(e?.message || '登入已取消')),
@@ -58,6 +58,7 @@ export function signOut() {
   const t = restore();
   if (t && window.google?.accounts?.oauth2) window.google.accounts.oauth2.revoke(t.access, () => {});
   token = null;
+  localStorage.removeItem(TOKEN_KEY);
   sessionStorage.removeItem(TOKEN_KEY);
 }
 

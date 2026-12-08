@@ -23,7 +23,7 @@ npm run icons                  # 換 LOGO 時重新產生圖示：python3 script
 ## 架構與資安
 
 - 前端：Vite + React + Tailwind + vite-plugin-pwa（Workbox 預先快取 App 殼層）+ idb（離線包／佇列）
-- 權限：Google Identity Services Token Client，範圍是 `drive` + `spreadsheets`。Token 只存在 sessionStorage，不落地。
+- 權限：Google Identity Services Token Client，範圍是 `drive` + `spreadsheets`。Token 存在 localStorage，最長 1 小時（Google Token 效期）後自動失效；登出即清除。
 - AI：`worker/` 的 Cloudflare Worker 託管 `GEMINI_API_KEY`。Worker 有 CORS 白名單，並用 `ALLOWED_EMAILS` 驗證 Google Token，只有隊員能呼叫。
 - `.env*`、`worker/.dev.vars`、LOGO 原圖都在 `.gitignore` 裡。**`VITE_` 開頭的值會編進公開的 JS**，所以只放 Client ID、資料夾 ID 這類「沒有權限就打不開」的值，絕對不放金鑰。
 - 外部文件內容一律轉成純文字區塊再渲染，不用 innerHTML，避免 XSS。
