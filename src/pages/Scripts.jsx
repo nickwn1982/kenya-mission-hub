@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Drama, BookOpen, Music, Loader2, Minus, Plus, Sun, Moon, Flame, MonitorSmartphone, CloudOff, FileText, ChevronDown } from 'lucide-react';
 import { listReadables, loadDoc, listWorship, loadWorship } from '../lib/data.js';
 import { packItems } from '../lib/offline.js';
+import { MIME, openPdf } from '../lib/fileparse.js';
 import { rolesOf } from '../lib/docparse.js';
 import { useLocalState, useWakeLock } from '../lib/hooks.js';
 import { USE_MOCK } from '../lib/config.js';
@@ -50,11 +51,13 @@ function DocList({ group, ctx, onOpen }) {
   return (
     <div className="space-y-2">
       {err && <p className="text-warn text-sm">{err}</p>}
-      {!items.length && <Empty ctx={ctx} />}
+      {!items.length && <Empty ctx={ctx} group={group} />}
       {items.map((it) => (
         <button key={it.id} onClick={() => onOpen(it)} className="card w-full p-4 flex items-center gap-3 text-left" data-testid="doc-item">
           <FileText className="text-accent shrink-0" />
-          <span className="flex-1 font-bold">{it.name}</span>
+          <span className="flex-1 font-bold break-all">{it.name.replace(/\.(docx|pdf)$/i, '')}</span>
+          {it.mimeType === MIME.docx && <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-blue-600/10 text-blue-700">Word</span>}
+          {it.mimeType === MIME.pdf && <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-red-600/10 text-red-700">PDF</span>}
           {it.offline && <CloudOff size={16} className="text-muted" aria-label="已離線" />}
         </button>
       ))}
@@ -62,11 +65,13 @@ function DocList({ group, ctx, onOpen }) {
   );
 }
 
-function Empty({ ctx }) {
+const FOLDER_NAME = { drama: '1-4_戲劇素材', lesson: '1-1_2027正式教案與流程表', worship: '07_敬拜詩歌與樂譜' };
+function Empty({ ctx, group }) {
   return (
     <div className="card p-4 text-sm text-muted">
       {!ctx.online ? '離線中，且尚未同步離線包。請連網後到「資料工具」→「一鍵同步離線包」。'
-        : !USE_MOCK && !ctx.user ? '請先登入 Google，或使用已同步的離線包。' : '資料夾內目前沒有可閱讀的 Google 文件。'}
+        : !USE_MOCK && !ctx.user ? '請先登入 Google，或使用已同步的離線包。'
+          : `「${FOLDER_NAME[group] || '資料夾'}」內目前沒有可閱讀的檔案（支援 Google 文件、Word .docx、PDF；影片／簡報／音檔不列入）。`}
     </div>
   );
 }
@@ -80,7 +85,7 @@ function Reader({ item, onClose, ctx }) {
   const [role, setRole] = useState(null);
   const wake = useWakeLock();
 
-  useEffect(() => { loadDoc(item.id, item.name).then(setDoc).catch((e) => setErr(e.message)); }, [item]);
+  useEffect(() => { loadDoc(item.id, item.name, item.mimeType).then(setDoc).catch((e) => setErr(`讀取失敗：${e.message}`)); }, [item]);
   const roles = useMemo(() => (doc ? rolesOf(doc.blocks) : []), [doc]);
 
   const themeBtns = [['warm', Flame, '暖色'], ['sun', Sun, '強光'], ['oled', Moon, '純黑']];
@@ -126,9 +131,11 @@ function Reader({ item, onClose, ctx }) {
             if (b.type === 'h1') return <h2 key={i} className="text-[1.4em] font-black pt-3">{b.text}</h2>;
             if (b.type === 'h2') return <h3 key={i} className="text-[1.2em] font-black pt-3 text-accent">{b.text}</h3>;
             if (b.type === 'h3') return <h4 key={i} className="font-black pt-2">{b.text}</h4>;
-            if (b.type === 'li') return <p key={i} className="pl-4 -indent-3">• {b.text}</p>;
+            // 動作腳本常把角色寫在動作描述裡：描述提到該角色也一併標示
+            const mention = role && b.text.includes(role.replace(/（.*?）|\(.*?\)/g, '').trim());
+            if (b.type === 'li') return <p key={i} className={`pl-4 -indent-3 ${mention ? 'hl-line px-2' : role ? 'opacity-60' : ''}`} data-hl={mention ? '1' : undefined}>• {b.text}</p>;
             if (b.type === 'line') {
-              const on = role && b.speaker === role;
+              const on = role && b.speaker === role; // 對白行只標示該角色自己的台詞
               const dim = role && !on;
               return (
                 <p key={i} className={`px-2 py-1 ${on ? 'hl-line' : ''} ${dim ? 'opacity-60' : ''}`} data-speaker={b.speaker} data-hl={on ? '1' : undefined}>
@@ -136,7 +143,7 @@ function Reader({ item, onClose, ctx }) {
                 </p>
               );
             }
-            return <p key={i} className="text-muted">{b.text}</p>;
+            return <p key={i} className={mention ? 'hl-line px-2' : role ? 'text-muted opacity-60' : 'text-muted'} data-hl={mention ? '1' : undefined}>{b.text}</p>;
           })}
         </article>
       )}
@@ -154,34 +161,40 @@ function WorshipList({ ctx }) {
   const { loading, items, err } = useList(source, [ctx.online, ctx.user]);
   const [openId, setOpenId] = useState(null);
   const [size, setSize] = useLocalState('kmh.chordSize', 17);
+  const [zoom, setZoom] = useLocalState('kmh.pdfZoom', 1);
   if (loading) return <Loading />;
   return (
     <div className="space-y-2">
       {err && <p className="text-warn text-sm">{err}</p>}
-      {!items.length && <Empty ctx={ctx} />}
-      {items.length > 0 && (
-        <div className="flex items-center gap-2 justify-end">
-          <button className="btn-ghost !p-2" onClick={() => setSize((s) => Math.max(12, s - 1))} aria-label="縮小譜面"><Minus size={16} /></button>
-          <span className="text-sm">{size}</span>
-          <button className="btn-ghost !p-2" onClick={() => setSize((s) => Math.min(30, s + 1))} aria-label="放大譜面"><Plus size={16} /></button>
-        </div>
-      )}
+      {!items.length && <Empty ctx={ctx} group="worship" />}
       {items.map((it) => (
         <div key={it.id} className="card">
           <button className="w-full p-4 flex items-center gap-3 text-left" onClick={() => setOpenId(openId === it.id ? null : it.id)} aria-expanded={openId === it.id} data-testid="worship-item">
             <Music className="text-accent shrink-0" />
-            <span className="flex-1 font-bold">{it.name}</span>
+            <span className="flex-1 font-bold break-all">{it.name.replace(/\.pdf$/i, '')}</span>
             {it.offline && <CloudOff size={16} className="text-muted" />}
             <ChevronDown className={`transition ${openId === it.id ? 'rotate-180' : ''}`} size={18} />
           </button>
-          {openId === it.id && <WorshipBody item={it} size={size} />}
+          {openId === it.id && <WorshipBody item={it} size={size} setSize={setSize} zoom={zoom} setZoom={setZoom} />}
         </div>
       ))}
     </div>
   );
 }
 
-function WorshipBody({ item, size }) {
+function ZoomBar({ label, value, onMinus, onPlus, extra }) {
+  return (
+    <div className="flex items-center gap-2 px-4 pb-2">
+      <span className="text-xs text-muted flex-1">{label}</span>
+      {extra}
+      <button className="btn-ghost !p-2" onClick={onMinus} aria-label={`${label}縮小`} data-testid="zoom-minus"><Minus size={16} /></button>
+      <span className="text-sm w-12 text-center" data-testid="zoom-value">{value}</span>
+      <button className="btn-ghost !p-2" onClick={onPlus} aria-label={`${label}放大`} data-testid="zoom-plus"><Plus size={16} /></button>
+    </div>
+  );
+}
+
+function WorshipBody({ item, size, setSize, zoom, setZoom }) {
   const [data, setData] = useState(null);
   const [err, setErr] = useState('');
   const [url, setUrl] = useState(null);
@@ -192,8 +205,63 @@ function WorshipBody({ item, size }) {
   }, [item]);
   if (err) return <p className="px-4 pb-4 text-warn text-sm">{err}</p>;
   if (!data) return <Loading />;
-  if (data.text) return <pre className="px-4 pb-4 overflow-x-auto font-mono leading-snug whitespace-pre" style={{ fontSize: `${size}px` }} data-testid="chord-sheet">{data.text}</pre>;
-  if (url && /image\//.test(data.mimeType || item.mimeType)) return <img src={url} alt={item.name} className="w-full px-2 pb-2" />;
-  if (url) return <div className="px-4 pb-4"><a className="btn-primary w-full" href={url} target="_blank" rel="noopener noreferrer">開啟 PDF 譜面</a></div>;
-  return null;
+  if (data.text) {
+    return (
+      <>
+        <ZoomBar label="字體大小" value={size} onMinus={() => setSize((s) => Math.max(12, s - 1))} onPlus={() => setSize((s) => Math.min(30, s + 1))} />
+        <pre className="px-4 pb-4 overflow-x-auto font-mono leading-snug whitespace-pre" style={{ fontSize: `${size}px` }} data-testid="chord-sheet">{data.text}</pre>
+      </>
+    );
+  }
+  const z = (d) => setZoom((v) => Math.min(3, Math.max(0.6, Math.round((v + d) * 10) / 10)));
+  const isImg = /image\//.test(data.mimeType || item.mimeType);
+  return (
+    <>
+      <ZoomBar label="譜面縮放" value={`${Math.round(zoom * 100)}%`} onMinus={() => z(-0.2)} onPlus={() => z(0.2)}
+        extra={url && <a className="text-xs text-accent underline mr-2" href={url} target="_blank" rel="noopener noreferrer">原檔</a>} />
+      <div className="overflow-auto px-2 pb-3" style={{ maxHeight: '75vh' }}>
+        {isImg
+          ? <img src={url} alt={item.name} style={{ width: `${zoom * 100}%`, maxWidth: 'none' }} />
+          : <PdfPages blob={data.blob} zoom={zoom} />}
+      </div>
+    </>
+  );
+}
+
+/** 在 App 內直接渲染 PDF（不用跳出），縮放改變寬度 */
+function PdfPages({ blob, zoom }) {
+  const ref = useRef(null);
+  const [state, setState] = useState('loading');
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const doc = await openPdf(blob);
+        const host = ref.current; if (!host) return;
+        host.innerHTML = '';
+        const cssW = host.clientWidth * zoom;
+        for (let p = 1; p <= doc.numPages && !cancelled; p++) {
+          const page = await doc.getPage(p);
+          const base = page.getViewport({ scale: 1 });
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const vp = page.getViewport({ scale: (cssW / base.width) * dpr });
+          const c = document.createElement('canvas');
+          c.width = vp.width; c.height = vp.height;
+          c.style.width = `${cssW}px`; c.style.maxWidth = 'none'; c.style.display = 'block'; c.style.marginBottom = '8px'; c.style.background = '#fff';
+          c.dataset.testid = 'pdf-page';
+          host.appendChild(c);
+          await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+        }
+        if (!cancelled) setState('ok');
+      } catch (e) { if (!cancelled) setState(`PDF 顯示失敗：${e.message}`); }
+    })();
+    return () => { cancelled = true; };
+  }, [blob, zoom]);
+  return (
+    <>
+      {state === 'loading' && <Loading />}
+      {state !== 'loading' && state !== 'ok' && <p className="text-warn text-sm px-2">{state}</p>}
+      <div ref={ref} data-testid="pdf-host" />
+    </>
+  );
 }

@@ -3,6 +3,7 @@ import { USE_MOCK, CONFIG } from './config.js';
 import { google } from './google.js';
 import { db } from './db.js';
 import { htmlToBlocks, textToBlocks } from './docparse.js';
+import { READABLE_MIMES, fileToBlocks } from './fileparse.js';
 import { parseQuery, summarize } from './ai.js';
 import { MOCK_FOLDERS, MOCK_FILES, MOCK_SCRIPTS, MOCK_WORSHIP } from './mock.js';
 
@@ -57,7 +58,7 @@ export async function nlSearch(query) {
   return { parsed, results, summary };
 }
 
-/** 劇本與教案清單（1-1、1-4 內所有 Google 文件） */
+/** 劇本與教案清單（1-1、1-4 內的 Google 文件／Word／PDF，排除影片、簡報、音檔） */
 export async function listReadables() {
   if (USE_MOCK) {
     await sleep(150);
@@ -67,20 +68,21 @@ export async function listReadables() {
   for (const key of ['drama', 'lesson']) {
     const ids = await foldersFor(key);
     if (!ids.length) continue;
-    const files = await google.list(`(${ids.slice(0, 60).map((id) => `'${id}' in parents`).join(' or ')}) and mimeType='${DOC}'`, { pageSize: 100 });
-    files.forEach((f) => out.push({ id: f.id, name: f.name, group: key, modifiedTime: f.modifiedTime }));
+    const mimeQ = READABLE_MIMES.map((m) => `mimeType='${m}'`).join(' or ');
+    const files = await google.list(`(${ids.slice(0, 60).map((id) => `'${id}' in parents`).join(' or ')}) and (${mimeQ})`, { pageSize: 200, orderBy: 'name' });
+    files.forEach((f) => out.push({ id: f.id, name: f.name, group: key, mimeType: f.mimeType, size: Number(f.size || 0), modifiedTime: f.modifiedTime }));
   }
   return out;
 }
 
 /** 讀取文件區塊：離線包優先，其次即時匯出 */
-export async function loadDoc(id, title) {
+export async function loadDoc(id, title, mimeType = DOC) {
   const cached = await db.get('pack', id);
   if (cached?.blocks && (!navigator.onLine || USE_MOCK || cached.fresh)) return { ...cached, offline: true };
   if (USE_MOCK) { await sleep(150); return { id, ...MOCK_SCRIPTS[id], offline: false }; }
   try {
-    const html = await google.exportDoc(id, 'text/html');
-    return { id, title, blocks: htmlToBlocks(html), offline: false };
+    if (mimeType === DOC) return { id, title, blocks: htmlToBlocks(await google.exportDoc(id, 'text/html')), offline: false };
+    return { id, title, blocks: await fileToBlocks(await google.download(id), mimeType), offline: false };
   } catch (e) {
     if (cached?.blocks) return { ...cached, offline: true };
     throw e;

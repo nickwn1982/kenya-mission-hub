@@ -4,11 +4,13 @@
 const SPEAKER_RE = /^\s*[【\[]?([一-鿿A-Za-z0-9·．\s（）()／/、&]{1,12}?)[】\]]?\s*[：:]\s*(.+)$/s;
 const NOT_SPEAKER = new Set(['備註', '道具', '場景', '時間', '地點', '註', '說明', '目的', '經文', '旁白提示', '音效', '燈光', '材料', '注意']);
 
+// 標題／說明類字樣不是角色（例：錄音觸發點、舞台調度、Scene 1、Run Time、1 Samuel 17）
+const NOT_SPEAKER_RE = /(點|提示|方式|調度|規則|場務|方向|安全|轉場|換裝|說明|備註|注意|重點|流程|時間|地點|道具|服裝|造型|角色|演員|旁白提示|動作)$|^(scene|act|run time|theme|props?|costumes?|characters?|cast|time|note)\b|^\d/i;
 export function detectSpeaker(text) {
   const m = text.match(SPEAKER_RE);
   if (!m) return null;
   const name = m[1].trim();
-  if (!name || NOT_SPEAKER.has(name) || /^\d+$/.test(name)) return null;
+  if (!name || NOT_SPEAKER.has(name) || NOT_SPEAKER_RE.test(name)) return null;
   return { speaker: name, line: m[2].trim() };
 }
 
@@ -31,7 +33,7 @@ export function htmlToBlocks(html) {
       else if (tag === 'tr') {
         const cells = [...el.children].map((c) => c.textContent.replace(/ /g, ' ').trim());
         // 劇本常見格式：| 角色 | 台詞 |
-        if (cells.length >= 2 && cells[0] && cells[0].length <= 12 && cells[1] && !NOT_SPEAKER.has(cells[0])) {
+        if (cells.length >= 2 && cells[0] && cells[0].length <= 12 && cells[1] && !NOT_SPEAKER.has(cells[0]) && !NOT_SPEAKER_RE.test(cells[0].replace(/[：:]$/, ''))) {
           out.push({ type: 'line', speaker: cells[0].replace(/[：:]$/, ''), text: cells.slice(1).filter(Boolean).join('　') });
         } else push('p', cells.filter(Boolean).join('｜'));
       } else walk(el);

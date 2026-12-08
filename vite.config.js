@@ -32,7 +32,7 @@ export default defineConfig(({ mode }) => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,png,jpg,svg,webmanifest}'],
+          globPatterns: ['**/*.{js,mjs,css,html,png,jpg,svg,webmanifest}'],
           navigateFallback: `${base}index.html`,
           cleanupOutdatedCaches: true,
           maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,

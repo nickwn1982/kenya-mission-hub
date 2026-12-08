@@ -3,6 +3,7 @@ import { USE_MOCK, CONFIG, OFFLINE_LIMIT_BYTES, OFFLINE_SINGLE_FILE_LIMIT } from
 import { db, emitDbChange } from './db.js';
 import { google } from './google.js';
 import { htmlToBlocks } from './docparse.js';
+import { fileToBlocks, MIME } from './fileparse.js';
 import { listReadables, listWorship } from './data.js';
 import { MOCK_SCRIPTS, MOCK_WORSHIP, MOCK_EMERGENCY } from './mock.js';
 import { toSheetDate } from './dates.js';
@@ -30,7 +31,7 @@ export async function syncOfflinePack(onProgress = () => {}) {
       emergency = await google.list(`(${adminIds.map((id) => `'${id}' in parents`).join(' or ')}) and name contains '緊急聯絡' and mimeType='${DOC}'`, { pageSize: 5 }).catch(() => []);
     }
     const jobs = [
-      ...readables.map((r) => ({ id: r.id, kind: r.group === 'drama' ? 'script' : 'lesson', title: r.name, mimeType: DOC })),
+      ...readables.map((r) => ({ id: r.id, kind: r.group === 'drama' ? 'script' : 'lesson', title: r.name, mimeType: r.mimeType || DOC, size: r.size || 0 })),
       ...worship.map((w) => ({ id: w.id, kind: 'worship', title: w.name, mimeType: w.mimeType, size: Number(w.size || 0) })),
       ...emergency.map((e) => ({ id: e.id, kind: 'emergency', title: e.name, mimeType: DOC })),
     ];
@@ -46,6 +47,9 @@ export async function syncOfflinePack(onProgress = () => {}) {
           item = j.kind === 'worship'
             ? { ...j, text: await google.exportDoc(j.id, 'text/plain') }
             : { ...j, blocks: htmlToBlocks(await google.exportDoc(j.id, 'text/html')) };
+        } else if (j.kind !== 'worship' && (j.mimeType === MIME.docx || j.mimeType === MIME.pdf)) {
+          // 劇本／教案：Word、PDF 轉成文字區塊存（體積小、可角色高亮）
+          item = { ...j, blocks: await fileToBlocks(await google.download(j.id), j.mimeType) };
         } else {
           item = { ...j, blob: await google.download(j.id) };
         }

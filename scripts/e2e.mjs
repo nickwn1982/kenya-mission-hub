@@ -62,8 +62,9 @@ try {
     await page.getByText('劇本_大衛與歌利亞').click();
     await page.getByTestId('reader').waitFor();
     await page.getByTestId('role-chip').filter({ hasText: /^大衛$/ }).click();
-    const hl = await page.locator('[data-hl="1"]').evaluateAll((els) => els.map((e) => e.dataset.speaker));
-    assert.ok(hl.length >= 3 && hl.every((s) => s === '大衛'), `高亮行：${hl}`);
+    const hl = await page.locator('[data-hl="1"]').evaluateAll((els) => els.map((e) => ({ sp: e.dataset.speaker, t: e.innerText })));
+    assert.ok(hl.filter((h) => h.sp === '大衛').length >= 3, '大衛台詞應高亮');
+    assert.ok(hl.every((h) => h.sp === '大衛' || (!h.sp && h.t.includes('大衛'))), `其他角色台詞不應高亮：${JSON.stringify(hl)}`);
     const before = Number(await page.getByTestId('font-size').innerText());
     await page.getByTestId('font-plus').click(); await page.getByTestId('font-plus').click();
     assert.equal(Number(await page.getByTestId('font-size').innerText()), before + 4);
@@ -82,6 +83,11 @@ try {
     await page.getByTestId('sub-worship').click();
     await page.getByTestId('worship-item').first().click();
     await page.getByTestId('chord-sheet').waitFor();
+    const before = Number(await page.getByTestId('zoom-value').innerText());
+    await page.getByTestId('zoom-plus').click();
+    assert.equal(Number(await page.getByTestId('zoom-value').innerText()), before + 1, '字體大小應可調整');
+    const fs = await page.getByTestId('chord-sheet').evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+    assert.equal(fs, before + 1, '譜面實際字級應跟著變');
   });
 
   await step('一鍵同步離線包', async () => {
