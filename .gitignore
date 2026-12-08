@@ -1,0 +1,15 @@
+node_modules
+dist
+dev-dist
+.env
+.env.local
+.env.*.local
+worker/.dev.vars
+worker/.wrangler
+test-results
+playwright-report
+screenshots
+*.log
+.DS_Store
+# 原圖可能含個資/授權素材，不進版控（圖示由腳本產出）
+src-assets/

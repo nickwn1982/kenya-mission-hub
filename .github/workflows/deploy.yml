@@ -1,0 +1,49 @@
+name: Deploy PWA to GitHub Pages
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Build
+        run: npm run build
+        env:
+          # 於 GitHub → Settings → Secrets and variables → Actions → Variables 設定（皆為前端公開值，非密鑰）
+          VITE_USE_MOCK: ${{ vars.VITE_USE_MOCK }}
+          VITE_BASE: /${{ github.event.repository.name }}/
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+          VITE_AI_PROXY_URL: ${{ vars.VITE_AI_PROXY_URL }}
+          VITE_FOLDER_ROOT: ${{ vars.VITE_FOLDER_ROOT }}
+          VITE_FOLDER_LESSON: ${{ vars.VITE_FOLDER_LESSON }}
+          VITE_FOLDER_DRAMA: ${{ vars.VITE_FOLDER_DRAMA }}
+          VITE_FOLDER_ADMIN: ${{ vars.VITE_FOLDER_ADMIN }}
+          VITE_FOLDER_MEETING: ${{ vars.VITE_FOLDER_MEETING }}
+          VITE_FOLDER_FINANCE: ${{ vars.VITE_FOLDER_FINANCE }}
+          VITE_FOLDER_RECEIPT_PRE: ${{ vars.VITE_FOLDER_RECEIPT_PRE }}
+          VITE_FOLDER_RECEIPT_LOCAL: ${{ vars.VITE_FOLDER_RECEIPT_LOCAL }}
+          VITE_FOLDER_WORSHIP: ${{ vars.VITE_FOLDER_WORSHIP }}
+          VITE_SHEET_EXPENSE_ID: ${{ vars.VITE_SHEET_EXPENSE_ID }}
+          VITE_SHEET_FUND_ID: ${{ vars.VITE_SHEET_FUND_ID }}
+          VITE_TEAM_MEMBERS: ${{ vars.VITE_TEAM_MEMBERS }}
+          VITE_MEET_MAIN: ${{ vars.VITE_MEET_MAIN }}
+          VITE_MEET_RPG1: ${{ vars.VITE_MEET_RPG1 }}
+          VITE_MEET_RPG2: ${{ vars.VITE_MEET_RPG2 }}
+          VITE_RATE_KES: ${{ vars.VITE_RATE_KES }}
+          VITE_RATE_USD: ${{ vars.VITE_RATE_USD }}
+      - run: cp dist/index.html dist/404.html
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

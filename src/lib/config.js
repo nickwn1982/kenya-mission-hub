@@ -1,0 +1,55 @@
+const env = import.meta.env;
+const list = (s) => (s || '').split(',').map((x) => x.trim()).filter(Boolean);
+
+export const USE_MOCK = env.VITE_USE_MOCK !== 'false' || !env.VITE_GOOGLE_CLIENT_ID;
+
+export const CONFIG = {
+  clientId: env.VITE_GOOGLE_CLIENT_ID || '',
+  aiProxyUrl: (env.VITE_AI_PROXY_URL || '').replace(/\/$/, ''),
+  folders: {
+    root: env.VITE_FOLDER_ROOT,
+    lesson: env.VITE_FOLDER_LESSON,
+    drama: env.VITE_FOLDER_DRAMA,
+    admin: env.VITE_FOLDER_ADMIN,
+    meeting: env.VITE_FOLDER_MEETING,
+    finance: env.VITE_FOLDER_FINANCE,
+    receiptPre: env.VITE_FOLDER_RECEIPT_PRE,
+    receiptLocal: env.VITE_FOLDER_RECEIPT_LOCAL,
+    worship: env.VITE_FOLDER_WORSHIP,
+  },
+  sheets: {
+    expense: { id: env.VITE_SHEET_EXPENSE_ID, tab: '收支明細', label: '2027肯亞短宣隊_收支登記表' },
+    fund: { id: env.VITE_SHEET_FUND_ID, tab: '收支明細', label: '2027 肯亞公積金收支表' },
+  },
+  team: list(env.VITE_TEAM_MEMBERS),
+  meet: [
+    { name: '主會議室', url: env.VITE_MEET_MAIN },
+    { name: 'RPG 1', url: env.VITE_MEET_RPG1 },
+    { name: 'RPG 2', url: env.VITE_MEET_RPG2 },
+  ].filter((m) => m.url),
+  rates: { TWD: 1, KES: Number(env.VITE_RATE_KES || 0.25), USD: Number(env.VITE_RATE_USD || 32) },
+};
+
+// 行程（日期為台灣/肯亞當地日期；細節待隊長確認後更新）
+export const TRIP = {
+  departure: '2027-01-15',
+  returnDate: '2027-01-23',
+  rehearsals: [
+    { date: '2026-12-18', title: '敬拜彩排' },
+    { date: '2026-12-20', title: '戲劇彩排' },
+  ],
+  itinerary: [
+    { date: '2027-01-15', title: '台灣出發', note: '機場集合（時間依機票）' },
+    { date: '2027-01-16', title: '抵達奈洛比', note: '入境、換匯、休息調整時差' },
+    { date: '2027-01-17', title: '主日／華人教會見證分享', note: '02_其他核心事工' },
+    { date: '2027-01-18', title: '馬賽兒童品格營 Day 1', note: '無電無網｜請先同步離線包', offline: true },
+    { date: '2027-01-19', title: '馬賽兒童品格營 Day 2', note: '無電無網｜婦女縫紉教學', offline: true },
+    { date: '2027-01-20', title: '馬賽兒童品格營 Day 3', note: '無電無網｜結業與分享', offline: true },
+    { date: '2027-01-21', title: '返回奈洛比', note: '補傳離線單據、整理照片' },
+    { date: '2027-01-22', title: '彙整與返程', note: '司庫結帳、行李整理' },
+    { date: '2027-01-23', title: '返抵台灣', note: '' },
+  ],
+};
+
+export const OFFLINE_LIMIT_BYTES = 50 * 1024 * 1024;
+export const OFFLINE_SINGLE_FILE_LIMIT = 8 * 1024 * 1024;

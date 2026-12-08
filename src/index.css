@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 三種主題：warm 標準暖色 / sun 戶外強光高對比 / oled 無電省電純黑 */
+:root, [data-theme='warm'] {
+  --bg: 255 247 237; --card: 255 255 255; --ink: 41 24 12; --muted: 120 90 70;
+  --line: 240 220 200; --accent: 185 28 28; --accent-ink: 255 255 255; --warn: 234 88 12; --hl: 253 224 71;
+}
+[data-theme='sun'] {
+  --bg: 255 255 255; --card: 255 255 255; --ink: 0 0 0; --muted: 30 30 30;
+  --line: 0 0 0; --accent: 0 0 0; --accent-ink: 255 255 255; --warn: 194 65 12; --hl: 255 230 0;
+}
+[data-theme='oled'] {
+  --bg: 0 0 0; --card: 0 0 0; --ink: 230 230 230; --muted: 150 150 150;
+  --line: 45 45 45; --accent: 220 60 60; --accent-ink: 0 0 0; --warn: 251 146 60; --hl: 230 180 0;
+}
+[data-theme='sun'] .card { border-width: 2px; }
+html, body { background: rgb(var(--bg)); color: rgb(var(--ink)); -webkit-tap-highlight-color: transparent; }
+body { font-family: system-ui, -apple-system, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; }
+.card { @apply bg-card border border-line rounded-2xl; }
+.btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 font-semibold active:scale-[.98] transition disabled:opacity-40 disabled:active:scale-100; }
+.btn-primary { @apply btn bg-accent text-accentInk; }
+.btn-ghost { @apply btn border border-line text-ink bg-card; }
+.input { @apply w-full rounded-xl border border-line bg-card text-ink px-3 py-3 text-base outline-none focus:ring-2 focus:ring-accent; }
+.label { @apply block text-sm font-semibold text-muted mb-1; }
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+.safe-top { padding-top: env(safe-area-inset-top); }
+.hl-line { background: rgb(var(--hl)); font-weight: 800; color: #000; border-radius: .5rem; }
+.hl-line span { color: #7f1d1d !important; }

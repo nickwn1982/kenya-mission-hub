@@ -1,0 +1,14 @@
+name = "kenya-mission-ai-proxy"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# 前端部署網址（逗號分隔，含本機預覽）
+ALLOWED_ORIGINS = "http://localhost:5173,http://localhost:4173,https://nickwn1982.github.io"
+GEMINI_MODEL = "gemini-2.5-flash"
+# 與前端 VITE_GOOGLE_CLIENT_ID 相同（非機密），用於驗證 Token 的 aud
+GOOGLE_CLIENT_ID = ""
+
+# 機密請用指令設定，勿寫在此檔：
+#   npx wrangler secret put GEMINI_API_KEY
+#   npx wrangler secret put ALLOWED_EMAILS

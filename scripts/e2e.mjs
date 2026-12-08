@@ -1,0 +1,151 @@
+// Playwright 端對端驗證（展示模式）：手機 390×844 + 桌面、搜尋、角色高亮、離線佇列、離線重整
+import { chromium } from 'playwright';
+import { spawn } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+import assert from 'node:assert/strict';
+
+const BASE = process.env.E2E_URL || 'http://localhost:4173/';
+mkdirSync('screenshots', { recursive: true });
+let server;
+if (!process.env.E2E_URL) {
+  server = spawn('npx', ['vite', 'preview', '--port', '4173', '--strictPort'], { stdio: 'ignore' });
+  await new Promise((r) => setTimeout(r, 2500));
+}
+const results = [];
+const step = async (name, fn) => {
+  try { await fn(); results.push(`✅ ${name}`); } catch (e) { results.push(`❌ ${name}：${e.message.split('\n')[0]}`); }
+};
+
+const browser = await chromium.launch();
+try {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'zh-TW', timezoneId: 'Asia/Taipei' });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+
+  await step('首頁載入＋出發倒數', async () => {
+    await page.goto(BASE);
+    await page.getByTestId('mode-prep').click();
+    await page.getByTestId('countdown').waitFor();
+    await page.screenshot({ path: 'screenshots/01-mobile-home.png', fullPage: true });
+  });
+
+  await step('manifest 與圖示', async () => {
+    const m = await (await page.request.get(new URL('manifest.webmanifest', BASE).href)).json();
+    assert.equal(m.display, 'standalone'); assert.equal(m.theme_color, '#B91C1C');
+    for (const ic of m.icons) assert.equal((await page.request.get(new URL(ic.src, BASE).href)).status(), 200);
+    assert.equal((await page.request.get(new URL('icons/apple-touch-icon.png', BASE).href)).status(), 200);
+  });
+
+  await step('自然語言搜尋「昨天肯亞短宣開會資料」', async () => {
+    await page.getByTestId('search-input').fill('昨天肯亞短宣開會資料');
+    await page.getByTestId('search-input').press('Enter');
+    const res = page.getByTestId('search-results');
+    await res.waitFor();
+    const txt = await res.innerText();
+    const y = new Date(Date.now() - 86400000).toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' });
+    assert.ok(txt.includes(y), `應解析出昨天 ${y}`);
+    assert.ok(txt.includes('週會記錄'), '應找到會議記錄');
+    await page.screenshot({ path: 'screenshots/02-mobile-search.png', fullPage: true });
+  });
+
+  await step('現地模式切換', async () => {
+    await page.getByTestId('mode-field').click();
+    await page.getByText('肯亞行程 1/16–1/23').waitFor();
+    await page.screenshot({ path: 'screenshots/03-mobile-field.png', fullPage: true });
+    await page.getByTestId('mode-auto').click();
+  });
+
+  await step('劇本閱讀器：角色高亮＋字體＋主題', async () => {
+    await page.getByTestId('nav-scripts').click();
+    await page.getByTestId('sub-drama').click();
+    await page.getByText('劇本_大衛與歌利亞').click();
+    await page.getByTestId('reader').waitFor();
+    await page.getByTestId('role-chip').filter({ hasText: /^大衛$/ }).click();
+    const hl = await page.locator('[data-hl="1"]').evaluateAll((els) => els.map((e) => e.dataset.speaker));
+    assert.ok(hl.length >= 3 && hl.every((s) => s === '大衛'), `高亮行：${hl}`);
+    const before = Number(await page.getByTestId('font-size').innerText());
+    await page.getByTestId('font-plus').click(); await page.getByTestId('font-plus').click();
+    assert.equal(Number(await page.getByTestId('font-size').innerText()), before + 4);
+    await page.screenshot({ path: 'screenshots/04-reader-warm.png' });
+    await page.getByTestId('reader-theme-sun').click();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'sun');
+    await page.screenshot({ path: 'screenshots/05-reader-sun.png' });
+    await page.getByTestId('reader-theme-oled').click();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'oled');
+    await page.screenshot({ path: 'screenshots/06-reader-oled.png' });
+    await page.getByTestId('reader-theme-warm').click();
+    await page.getByLabel('返回').click();
+  });
+
+  await step('敬拜譜面展開', async () => {
+    await page.getByTestId('sub-worship').click();
+    await page.getByTestId('worship-item').first().click();
+    await page.getByTestId('chord-sheet').waitFor();
+  });
+
+  await step('一鍵同步離線包', async () => {
+    await page.getByTestId('nav-tools').click();
+    await page.getByTestId('sync-pack').click();
+    await page.getByTestId('pack-meta').waitFor({ timeout: 10000 });
+    await page.screenshot({ path: 'screenshots/07-tools.png', fullPage: true });
+  });
+
+  await step('單據快拍（線上）：壓縮＋AI 辨識＋送出', async () => {
+    await page.getByTestId('nav-receipt').click();
+    await page.getByTestId('camera-input').setInputFiles('scripts/test-receipt.jpg');
+    await page.getByText(/KB$/).first().waitFor();
+    await page.getByTestId('ocr').click();
+    await page.getByText('AI 已填入辨識結果').waitFor({ timeout: 5000 });
+    assert.ok((await page.getByTestId('f-item').inputValue()).length > 0);
+    await page.screenshot({ path: 'screenshots/08-receipt.png', fullPage: true });
+    await page.getByTestId('submit').click();
+    await page.getByTestId('submit-msg').filter({ hasText: '已上傳' }).waitFor();
+  });
+
+  await step('飛航模式拍照 → 進入待同步佇列（橘色徽章）', async () => {
+    await ctx.setOffline(true);
+    await page.getByTestId('camera-input').setInputFiles('scripts/test-receipt.jpg');
+    await page.getByTestId('f-item').fill('離線測試_水');
+    await page.getByTestId('f-amount').fill('300');
+    await page.getByTestId('submit').click();
+    await page.getByTestId('submit-msg').filter({ hasText: '待同步' }).waitFor();
+    assert.equal(await page.getByTestId('queue-badge').innerText(), '1');
+    await page.screenshot({ path: 'screenshots/09-offline-queue.png', fullPage: true });
+  });
+
+  await step('飛航模式重新整理仍可開啟並閱讀離線包', async () => {
+    // 確保 SW 已接管（離線前已安裝），再離線重整
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload();
+    await page.getByTestId('nav-scripts').click();
+    await page.getByTestId('sub-drama').click();
+    await page.getByText('劇本｜約拿與大魚').click();
+    await page.getByTestId('role-chip').first().waitFor();
+    assert.equal(await page.getByTestId('queue-badge').innerText(), '1');
+    await page.screenshot({ path: 'screenshots/10-offline-reload-reader.png' });
+    await page.getByLabel('返回').click();
+  });
+
+  await step('恢復連線 → 一鍵批次上傳同步', async () => {
+    await ctx.setOffline(false);
+    await page.getByTestId('nav-receipt').click();
+    await page.getByTestId('flush').click();
+    await page.getByTestId('flush-result').filter({ hasText: '同步完成' }).waitFor();
+    assert.equal(await page.getByTestId('queue-badge').count(), 0);
+  });
+
+  await step('無 JS 執行錯誤', async () => { assert.deepEqual(errors, []); });
+
+  const desk = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await step('桌面尺寸畫面', async () => {
+    await desk.goto(BASE);
+    await desk.getByTestId('countdown').waitFor();
+    await desk.screenshot({ path: 'screenshots/11-desktop-home.png', fullPage: true });
+  });
+} finally {
+  await browser.close();
+  server?.kill();
+}
+console.log(results.join('\n'));
+if (results.some((r) => r.startsWith('❌'))) process.exit(1);
