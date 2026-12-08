@@ -81,24 +81,34 @@ export function receiptFileName(r) {
   return `${r.date.replaceAll('-', '')}_${safe(r.item)}_${r.currency}${amt}_${safe(r.handler)}.jpg`;
 }
 
-/** 依目標試算表組出一列（欄位對應現有表頭） */
+/**
+ * 依目標試算表組出要寫入的儲存格（只寫手動欄位，跳過公式欄）
+ * - 收支登記表：A 編號、J 台幣金額為 ARRAYFORMULA，不可寫入，否則會擋住陣列展開（#REF!）
+ * - 公積金表：G 累計結餘為逐列公式，寫入同格式公式
+ * 回傳 { sheet: 'expense'|'fund', cells(row) => [{range, values}] }
+ */
 export function buildSheetRow(r, link) {
   const twd = r.currency === 'TWD' ? Number(r.amount) : Math.round(Number(r.amount) * Number(r.rate || CONFIG.rates[r.currency] || 0));
+  const tab = CONFIG.sheets[r.ledger === 'fund' ? 'fund' : 'expense'].tab;
   if (r.ledger === 'fund') {
-    // 2027 肯亞公積金收支表：日期｜收支類型｜分類｜項目摘要｜收入｜支出｜累計結餘｜經手人/末五碼｜憑證連結｜對帳狀態
+    // 日期｜收支類型｜分類｜項目摘要｜收入｜支出｜累計結餘｜經手人/末五碼｜憑證連結｜對帳狀態（資料自第 7 列起）
     const summary = r.currency === 'TWD' ? r.item : `${r.item}（${r.currency} ${r.amount} @${r.rate}）`;
     return {
-      range: `${CONFIG.sheets.fund.tab}!A6:J`,
-      row: [toSheetDate(r.date), '支出', r.category || '材料採購', summary, '', twd,
-        '=INDIRECT("G"&ROW()-1)+N(INDIRECT("E"&ROW()))-N(INDIRECT("F"&ROW()))', r.handler, link, '待核對'],
+      keyCol: `${tab}!A7:A`, startRow: 7,
+      cells: (n) => [
+        { range: `${tab}!A${n}:F${n}`, values: [[toSheetDate(r.date), '支出', r.category || '材料採購', summary, '', twd]] },
+        { range: `${tab}!G${n}`, values: [[`=IF(AND(E${n}="",F${n}=""),"",SUM($E$7:E${n})-SUM($F$7:F${n}))`]] },
+        { range: `${tab}!H${n}:J${n}`, values: [[r.handler, link, '待核對']] },
+      ],
     };
   }
-  // 2027肯亞短宣隊_收支登記表：編號｜日期｜階段｜預算項目｜品項說明｜收/支｜幣別｜原幣金額｜匯率｜台幣金額｜經手人｜付款方式｜收據類型｜收據照片連結｜司庫登記｜財務核對｜備註
+  // 編號(A,公式)｜日期｜階段｜預算項目｜品項說明｜收/支｜幣別｜原幣金額｜匯率｜台幣金額(J,公式)｜經手人｜付款方式｜收據類型｜收據照片連結｜司庫登記｜財務核對｜備註
   return {
-    range: `${CONFIG.sheets.expense.tab}!A:Q`,
-    row: ['=ROW()-1', toSheetDate(r.date), RECEIPT_TARGETS[r.target].stage, r.category || '', r.item, '支出', r.currency,
-      Number(r.amount), r.currency === 'TWD' ? '' : Number(r.rate), twd, r.handler, r.payMethod || '', r.receiptType || '收據／發票', link,
-      false, false, 'App 快拍上傳'],
+    keyCol: `${tab}!B2:B`, startRow: 2,
+    cells: (n) => [
+      { range: `${tab}!B${n}:I${n}`, values: [[toSheetDate(r.date), RECEIPT_TARGETS[r.target].stage, r.category || '', r.item, '支出', r.currency, Number(r.amount), r.currency === 'TWD' ? '' : Number(r.rate)]] },
+      { range: `${tab}!K${n}:Q${n}`, values: [[r.handler, r.payMethod || '', r.receiptType || '收據／發票', link, false, false, 'App 快拍上傳']] },
+    ],
   };
 }
 
@@ -151,8 +161,9 @@ async function processQueueItem(item) {
   }
   const sheet = CONFIG.sheets[r.ledger];
   if (sheet?.id) {
-    const { range, row } = buildSheetRow(r, item.link);
-    await google.appendRow(sheet.id, range, row);
+    const spec = buildSheetRow(r, item.link);
+    const n = await google.firstEmptyRow(sheet.id, spec.keyCol, spec.startRow);
+    await google.batchUpdate(sheet.id, spec.cells(n));
   }
   item.status = 'done';
   return item;

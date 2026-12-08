@@ -144,6 +144,20 @@ export const google = {
     const r = await gfetch(`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${encodeURIComponent(range)}`);
     return (await r.json()).values || [];
   },
+  /** 第一個空白列（以某欄判斷，例如 '收支明細!B2:B'，startRow 為該範圍起始列號） */
+  async firstEmptyRow(sheetId, colRange, startRow) {
+    const vals = await this.sheetValues(sheetId, colRange);
+    const idx = vals.findIndex((r) => !r || r[0] === undefined || String(r[0]).trim() === '');
+    return startRow + (idx === -1 ? vals.length : idx);
+  },
+  /** 一次寫入多個範圍（USER_ENTERED，日期/公式依 Sheets 介面規則解析） */
+  async batchUpdate(sheetId, data) {
+    const r = await gfetch(`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values:batchUpdate`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ valueInputOption: 'USER_ENTERED', data }),
+    });
+    return r.json();
+  },
   async appendRow(sheetId, range, row) {
     const p = new URLSearchParams({ valueInputOption: 'USER_ENTERED', insertDataOption: 'INSERT_ROWS' });
     const r = await gfetch(`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${encodeURIComponent(range)}:append?${p}`, {
