@@ -5,7 +5,7 @@ compatibility_date = "2026-12-01"
 [vars]
 # 前端部署網址（逗號分隔，含本機預覽）
 ALLOWED_ORIGINS = "http://localhost:5173,http://localhost:4173,https://nickwn1982.github.io"
-GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 # 與前端 VITE_GOOGLE_CLIENT_ID 相同（非機密），用於驗證 Token 的 aud
 GOOGLE_CLIENT_ID = "74802705460-v7ntb4u44ug1b77lo1pb143nefp1g6cn.apps.googleusercontent.com"
 
