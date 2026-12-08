@@ -13,7 +13,7 @@ if (!process.env.E2E_URL) {
 }
 const results = [];
 const step = async (name, fn) => {
-  try { await fn(); results.push(`✅ ${name}`); } catch (e) { results.push(`❌ ${name}：${e.message.split('\n')[0]}`); }
+  console.log("▶", name); try { await fn(); results.push(`✅ ${name}`); console.log("  ✅"); } catch (e) { results.push(`❌ ${name}：${e.message.split("\n")[0]}`); console.log("  ❌", e.message.split("\n")[0]); }
 };
 
 const browser = await chromium.launch();
@@ -96,7 +96,7 @@ try {
     await page.getByTestId('camera-input').setInputFiles('scripts/test-receipt.jpg');
     await page.getByText(/KB$/).first().waitFor();
     await page.getByTestId('ocr').click();
-    await page.getByText('AI 已填入辨識結果').waitFor({ timeout: 5000 });
+    await page.getByTestId('ocr-msg').filter({ hasText: 'AI 已填入辨識結果' }).waitFor({ timeout: 5000 });
     assert.ok((await page.getByTestId('f-item').inputValue()).length > 0);
     await page.screenshot({ path: 'screenshots/08-receipt.png', fullPage: true });
     await page.getByTestId('submit').click();

@@ -23,6 +23,7 @@ export default function Receipt({ ctx }) {
   const [preview, setPreview] = useState(null);
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState(null);
+  const [ocrMsg, setOcrMsg] = useState(null);
   const [perm, setPerm] = useState(null);
   const [cats, setCats] = useState([]);
   const fileRef = useRef(null);
@@ -56,7 +57,7 @@ export default function Receipt({ ctx }) {
 
   const runOcr = async () => {
     if (!blob) return;
-    setBusy('AI 辨識中…'); setMsg(null);
+    setBusy('AI 辨識中…'); setMsg(null); setOcrMsg(null);
     try {
       let r;
       if (USE_MOCK && !CONFIG.aiProxyUrl) {
@@ -70,8 +71,8 @@ export default function Receipt({ ctx }) {
         currency: CURRENCIES.includes(r.currency) ? r.currency : s.currency,
         amount: r.amount != null && !Number.isNaN(Number(r.amount)) ? String(r.amount) : s.amount,
       }));
-      setMsg({ type: 'ok', text: 'AI 已填入辨識結果，請核對後再送出。' });
-    } catch (err) { setMsg({ type: 'err', text: `辨識失敗（${err.message}），請手動填寫。` }); }
+      setOcrMsg({ type: 'ok', text: 'AI 已填入辨識結果，請核對後再送出。' });
+    } catch (err) { setOcrMsg({ type: 'err', text: `辨識失敗（${err.message}），請手動填寫。` }); }
     finally { setBusy(''); }
   };
 
@@ -125,8 +126,13 @@ export default function Receipt({ ctx }) {
         )}
 
         <button onClick={runOcr} disabled={!blob || !!busy || !ctx.online} className="btn-ghost w-full" data-testid="ocr">
-          <Wand2 size={18} />AI 自動辨識（日期／品項／幣別／金額）
+          {busy === 'AI 辨識中…' ? <><Loader2 className="animate-spin" size={18} />AI 辨識中…</> : <><Wand2 size={18} />AI 自動辨識（日期／品項／幣別／金額）</>}
         </button>
+        {ocrMsg && (
+          <div className={`text-sm rounded-xl p-3 flex gap-2 break-all ${ocrMsg.type === 'ok' ? 'bg-green-600/10 text-green-700' : 'bg-red-600/10 text-red-700'}`} data-testid="ocr-msg">
+            {ocrMsg.type === 'ok' ? <CheckCircle2 size={18} className="shrink-0" /> : <AlertTriangle size={18} className="shrink-0" />}{ocrMsg.text}
+          </div>
+        )}
       </section>
 
       <section className="card p-4 grid grid-cols-2 gap-3">

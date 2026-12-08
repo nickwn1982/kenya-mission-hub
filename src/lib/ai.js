@@ -61,7 +61,11 @@ async function post(path, body, timeoutMs = 20000) {
       headers: { 'Content-Type': 'application/json', ...(accessToken() ? { Authorization: `Bearer ${accessToken()}` } : {}) },
       body: JSON.stringify(body), signal: ctrl.signal,
     });
-    if (!res.ok) throw new Error(`AI Proxy ${res.status}`);
+    if (!res.ok) {
+      let detail = '';
+      try { detail = (await res.json()).error || ''; } catch { /* ignore */ }
+      throw new Error(`AI Proxy ${res.status}${detail ? `：${detail}` : ''}`);
+    }
     return await res.json();
   } finally { clearTimeout(t); }
 }
