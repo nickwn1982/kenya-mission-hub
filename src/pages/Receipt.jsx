@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera, Loader2, Wand2, Lock, Send, RefreshCw, Trash2, CloudUpload, CheckCircle2, AlertTriangle, ImagePlus } from 'lucide-react';
-import { CONFIG, USE_MOCK } from '../lib/config.js';
+import { CONFIG, USE_MOCK, matchMember } from '../lib/config.js';
+import { scanEInvoice, composeItem } from '../lib/einvoice.js';
 import { ymd, defaultReceiptTarget } from '../lib/dates.js';
 import { compressImage, blobToBase64, fmtBytes } from '../lib/image.js';
 import { ocrReceipt } from '../lib/ai.js';
@@ -16,9 +17,18 @@ const blank = (handler) => ({
   amount: '', rate: '', category: '', payMethod: '現金', receiptType: '收據／發票', handler,
 });
 
+const TEAM = CONFIG.team.map((m) => m.name);
+const HANDLER_KEY = 'kmh.lastHandler';
+function defaultHandler(user) {
+  const last = (() => { try { return localStorage.getItem(HANDLER_KEY); } catch { return null; } })();
+  return matchMember(user) || (TEAM.includes(last) ? last : null) || TEAM[0] || user?.name || '';
+}
+
 export default function Receipt({ ctx }) {
-  const myName = ctx.user?.name || '';
-  const [f, setF] = useState(() => blank(CONFIG.team.find((n) => myName.includes(n)) || CONFIG.team[0] || myName));
+  const [f, setF] = useState(() => blank(defaultHandler(ctx.user)));
+  const [done, setDone] = useState([]);
+  const topRef = useRef(null);
+  const handlerTouched = useRef(false);
   const [blob, setBlob] = useState(null);
   const [preview, setPreview] = useState(null);
   const [busy, setBusy] = useState('');
@@ -42,42 +52,77 @@ export default function Receipt({ ctx }) {
     google.sheetValues(CONFIG.sheets.expense.id, '預算表!A2:A30').then((v) => setCats(v.flat().filter(Boolean))).catch(() => {});
   }, [needLogin, ctx.online]);
   useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);
+  // 登入後自動帶入登入者為經手人（使用者手動改過就不覆蓋）
+  useEffect(() => { const m = matchMember(ctx.user); if (m && !handlerTouched.current) set('handler', m); }, [ctx.user]);
+  const setHandler = (v) => { handlerTouched.current = true; set('handler', v); try { localStorage.setItem(HANDLER_KEY, v); } catch { /* ignore */ } };
 
   const onPick = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    setBusy('壓縮中…'); setMsg(null);
+    setBusy('壓縮中…'); setMsg(null); setOcrMsg(null);
+    // 換新照片：清空上一張的辨識結果（保留經手人、資料夾、收支表、付款方式）
+    setF((s) => ({ ...s, item: '', amount: '', date: ymd() }));
+    let out;
     try {
-      const out = await compressImage(file);
+      out = await compressImage(file);
       setBlob(out); setPreview(URL.createObjectURL(out));
-    } catch (err) { setMsg({ type: 'err', text: `圖片處理失敗：${err.message}` }); }
-    finally { setBusy(''); }
+    } catch (err) { setMsg({ type: 'err', text: `圖片處理失敗：${err.message}` }); setBusy(''); return; }
+    setBusy('');
+    runOcr(out); // 拍完自動辨識，可連續作業
   };
 
-  const runOcr = async () => {
-    if (!blob) return;
+  const runOcr = async (img = blob) => {
+    if (!img) return;
     setMsg(null); setOcrMsg(null);
-    // AI Proxy 只接受已登入隊員：未登入或登入已過期時先請使用者登入
-    if (!USE_MOCK && CONFIG.aiProxyUrl && !hasValidToken()) {
-      try { await ctx.login(); } catch { /* 由 App 顯示錯誤 */ }
-      if (!hasValidToken()) { setOcrMsg({ type: 'err', text: '請先登入 Google（右上角「登入」）才能使用 AI 辨識。' }); return; }
-    }
-    setBusy('AI 辨識中…');
+    setBusy('辨識中…');
+    let filled = {}; const notes = [];
     try {
-      let r;
-      if (USE_MOCK && !CONFIG.aiProxyUrl) {
-        await new Promise((res) => setTimeout(res, 700));
-        r = { date: ymd(), item: '勞作材料（色紙、膠水）', currency: f.currency, amount: f.currency === 'KES' ? 1500 : 1250 };
-      } else r = await ocrReceipt(await blobToBase64(blob), blob.type);
+      // 1) 台灣電子發票：本機解析 QR Code（離線可用，日期／金額／品名精準）
+      const inv = await scanEInvoice(img);
+      if (inv) {
+        filled = { date: inv.date, amount: String(inv.amount), currency: 'TWD', items: inv.items };
+        notes.push(`已讀取發票 QR（${inv.invoiceNo}）`);
+      }
+      // 2) Gemini：店家名稱與非電子發票收據（需登入、連網）
+      const canAi = ctx.online && (USE_MOCK ? !CONFIG.aiProxyUrl || hasValidToken() : !!CONFIG.aiProxyUrl);
+      if (canAi && !USE_MOCK && !hasValidToken() && !inv) {
+        try { await ctx.login(); } catch { /* 由 App 顯示錯誤 */ }
+      }
+      if (canAi && (USE_MOCK || hasValidToken())) {
+        setBusy('AI 辨識中…');
+        try {
+          let r;
+          if (USE_MOCK && !CONFIG.aiProxyUrl) {
+            await new Promise((res) => setTimeout(res, 500));
+            r = { date: ymd(), vendor: '展示文具行', items: ['色紙', '膠水'], item: '勞作材料（色紙、膠水）', currency: f.currency, amount: f.currency === 'KES' ? 1500 : 1250 };
+          } else r = await ocrReceipt(await blobToBase64(img), img.type);
+          const aiItems = (r.items || []).map((name) => ({ name }));
+          filled = {
+            date: filled.date || (/^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : undefined),
+            amount: filled.amount || (r.amount != null && !Number.isNaN(Number(r.amount)) ? String(r.amount) : undefined),
+            currency: filled.currency || (CURRENCIES.includes(r.currency) ? r.currency : undefined),
+            items: filled.items?.length ? filled.items : aiItems,
+            vendor: r.vendor, aiItem: r.item,
+          };
+          notes.push('AI 已辨識店家／品項');
+        } catch (err) {
+          if (!inv) throw err;
+          notes.push(`AI 未完成（${err.message}），已用 QR 資料`);
+        }
+      } else if (!inv) {
+        throw new Error(!ctx.online ? '離線中且照片沒有可讀取的電子發票 QR Code' : '請先登入 Google（右上角「登入」）才能使用 AI 辨識');
+      }
+      const bad = /電子發票|證明聯|收據|發票/;
+      const item = composeItem({ vendor: filled.vendor, items: filled.items, fallback: bad.test(filled.aiItem || '') ? '' : filled.aiItem });
       setF((s) => ({
         ...s,
-        date: /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : s.date,
-        item: r.item || s.item,
-        currency: CURRENCIES.includes(r.currency) ? r.currency : s.currency,
-        amount: r.amount != null && !Number.isNaN(Number(r.amount)) ? String(r.amount) : s.amount,
+        date: filled.date || s.date,
+        amount: filled.amount || s.amount,
+        currency: filled.currency || s.currency,
+        item: item || s.item,
       }));
-      setOcrMsg({ type: 'ok', text: 'AI 已填入辨識結果，請核對後再送出。' });
+      setOcrMsg({ type: 'ok', text: `${notes.join('；')}。請核對後送出。` });
     } catch (err) { setOcrMsg({ type: 'err', text: `辨識失敗（${err.message}），請手動填寫。` }); }
     finally { setBusy(''); }
   };
@@ -93,14 +138,22 @@ export default function Receipt({ ctx }) {
       setMsg(r.queued
         ? { type: 'warn', text: `已存入待同步佇列${r.error ? `（${r.error.message}）` : '（目前離線）'}，恢復連線後按「一鍵批次上傳」。` }
         : { type: 'ok', text: `已上傳 ${receiptFileName(f)} 並寫入《${CONFIG.sheets[f.ledger].label}》。` });
-      setBlob(null); setPreview(null);
-      setF((s) => ({ ...blank(s.handler), target: s.target, ledger: s.ledger, currency: s.currency }));
+      setDone((d) => [{ id: r.item.id, name: receiptFileName(f), queued: r.queued, link: r.item.link }, ...d].slice(0, 20));
+      setBlob(null); setPreview(null); setOcrMsg(null);
+      setF((s) => ({ ...blank(s.handler), target: s.target, ledger: s.ledger, currency: s.currency, payMethod: s.payMethod, category: '' }));
+      topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) { setMsg({ type: 'err', text: err.message }); }
     finally { setBusy(''); }
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" ref={topRef}>
+      {msg && done.length > 0 && msg.type !== 'err' && (
+        <div className={`card p-4 space-y-3 ${msg.type === 'ok' ? 'border-green-600/40' : 'border-orange-400'}`} data-testid="next-banner">
+          <div className="flex gap-2 text-sm">{msg.type === 'ok' ? <CheckCircle2 className="text-green-600 shrink-0" size={18} /> : <CloudUpload className="text-orange-500 shrink-0" size={18} />}<span className="break-all">{msg.text}</span></div>
+          <button className="btn-primary w-full text-lg" onClick={() => fileRef.current.click()} data-testid="shoot-next"><Camera />拍下一張（本次已送 {done.length} 張）</button>
+        </div>
+      )}
       {needLogin && <div className="card p-4 text-sm">請先點右上角「登入」Google。離線時仍可拍照，單據會先存進待同步佇列。</div>}
       {locked && (
         <div className="card p-4 flex gap-3 items-start border-warn" data-testid="readonly-lock">
@@ -131,8 +184,8 @@ export default function Receipt({ ctx }) {
           </button>
         )}
 
-        <button onClick={runOcr} disabled={!blob || !!busy || !ctx.online} className="btn-ghost w-full" data-testid="ocr">
-          {busy === 'AI 辨識中…' ? <><Loader2 className="animate-spin" size={18} />AI 辨識中…</> : <><Wand2 size={18} />AI 自動辨識（日期／品項／幣別／金額）</>}
+        <button onClick={() => runOcr()} disabled={!blob || !!busy} className="btn-ghost w-full" data-testid="ocr">
+          {busy.includes('辨識') ? <><Loader2 className="animate-spin" size={18} />{busy}</> : <><Wand2 size={18} />重新辨識（發票 QR＋AI）</>}
         </button>
         {ocrMsg && (
           <div className={`text-sm rounded-xl p-3 flex gap-2 break-all ${ocrMsg.type === 'ok' ? 'bg-green-600/10 text-green-700' : 'bg-red-600/10 text-red-700'}`} data-testid="ocr-msg">
@@ -144,9 +197,9 @@ export default function Receipt({ ctx }) {
       <section className="card p-4 grid grid-cols-2 gap-3">
         <Field label="日期"><input type="date" className="input" value={f.date} onChange={(e) => set('date', e.target.value)} /></Field>
         <Field label="經手人">
-          {CONFIG.team.length ? (
-            <select className="input" value={f.handler} onChange={(e) => set('handler', e.target.value)}>{CONFIG.team.map((n) => <option key={n}>{n}</option>)}</select>
-          ) : <input className="input" value={f.handler} onChange={(e) => set('handler', e.target.value)} placeholder="姓名" />}
+          {TEAM.length ? (
+            <select className="input" value={f.handler} onChange={(e) => setHandler(e.target.value)} data-testid="f-handler">{TEAM.map((n) => <option key={n}>{n}</option>)}</select>
+          ) : <input className="input" value={f.handler} onChange={(e) => setHandler(e.target.value)} placeholder="姓名" />}
         </Field>
         <Field label="品項說明" full><input className="input" value={f.item} onChange={(e) => set('item', e.target.value)} placeholder="例：勞作材料（色紙、膠水）" data-testid="f-item" /></Field>
         <Field label="幣別">
@@ -177,7 +230,7 @@ export default function Receipt({ ctx }) {
         <button onClick={submit} disabled={!valid || !!busy || locked || (needLogin && ctx.online)} className="btn-primary col-span-2 text-lg" data-testid="submit">
           {busy ? <><Loader2 className="animate-spin" />{busy}</> : locked ? <><Lock />唯讀，無法送出</> : <><Send />{ctx.online ? '送出並入帳' : '存入待同步佇列'}</>}
         </button>
-        {msg && (
+        {msg && (msg.type === 'err' || done.length === 0) && (
           <div className={`col-span-2 text-sm rounded-xl p-3 flex gap-2 ${msg.type === 'ok' ? 'bg-green-600/10 text-green-700' : msg.type === 'warn' ? 'bg-orange-500/10 text-orange-700' : 'bg-red-600/10 text-red-700'}`} data-testid="submit-msg">
             {msg.type === 'ok' ? <CheckCircle2 size={18} className="shrink-0" /> : <AlertTriangle size={18} className="shrink-0" />}{msg.text}
           </div>
@@ -190,7 +243,7 @@ export default function Receipt({ ctx }) {
 }
 
 function Field({ label, full, children }) {
-  return <label className={full ? 'col-span-2' : ''}><span className="label">{label}</span>{children}</label>;
+  return <label className={`min-w-0 ${full ? 'col-span-2' : ''}`}><span className="label">{label}</span>{children}</label>;
 }
 
 function QueuePanel({ ctx }) {

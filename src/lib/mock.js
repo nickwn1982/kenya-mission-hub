@@ -4,7 +4,7 @@ import { ymd, addDays } from './dates.js';
 const today = new Date();
 const d = (n) => `${ymd(addDays(today, n))}T10:00:00Z`;
 
-export const MOCK_USER = { name: '展示帳號', email: 'demo@example.com', picture: '' };
+export const MOCK_USER = { name: '溫國政', email: 'demo@example.com', picture: '' };
 
 export const MOCK_FOLDERS = [
   { id: 'f00', name: '00_兒童營參考資料（唯讀保護）', canEdit: false },

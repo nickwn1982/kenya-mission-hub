@@ -32,6 +32,7 @@ jobs:
           VITE_SHEET_EXPENSE_ID: ${{ vars.VITE_SHEET_EXPENSE_ID }}
           VITE_SHEET_FUND_ID: ${{ vars.VITE_SHEET_FUND_ID }}
           VITE_TEAM_MEMBERS: ${{ vars.VITE_TEAM_MEMBERS }}
+          VITE_TEAM_LIST: ${{ vars.VITE_TEAM_LIST }}
           VITE_MEET_MAIN: ${{ vars.VITE_MEET_MAIN }}
           VITE_MEET_RPG1: ${{ vars.VITE_MEET_RPG1 }}
           VITE_MEET_RPG2: ${{ vars.VITE_MEET_RPG2 }}

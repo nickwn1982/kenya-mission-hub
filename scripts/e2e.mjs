@@ -91,25 +91,42 @@ try {
     await page.screenshot({ path: 'screenshots/07-tools.png', fullPage: true });
   });
 
-  await step('單據快拍（線上）：壓縮＋AI 辨識＋送出', async () => {
+  await step('單據快拍：電子發票 QR 自動辨識＋經手人對應登入者＋送出', async () => {
     await page.getByTestId('nav-receipt').click();
-    await page.getByTestId('camera-input').setInputFiles('scripts/test-receipt.jpg');
-    await page.getByText(/KB$/).first().waitFor();
-    await page.getByTestId('ocr').click();
-    await page.getByTestId('ocr-msg').filter({ hasText: 'AI 已填入辨識結果' }).waitFor({ timeout: 5000 });
-    assert.ok((await page.getByTestId('f-item').inputValue()).length > 0);
+    assert.equal(await page.getByTestId('f-handler').inputValue(), '温國政', '經手人應自動對應登入者（溫→温）');
+    const opts = await page.getByTestId('f-handler').locator('option').allInnerTexts();
+    assert.ok(opts.includes('羅紫琳'), `經手人清單應含羅紫琳：${opts}`);
+    await page.getByTestId('camera-input').setInputFiles('scripts/test-einvoice.jpg');
+    await page.getByTestId('ocr-msg').filter({ hasText: '已讀取發票 QR（HR08558485）' }).waitFor({ timeout: 15000 });
+    const item = await page.getByTestId('f-item').inputValue();
+    assert.ok(item.includes('涼麵') && item.includes('味增湯'), `品項應來自 QR：${item}`);
+    assert.equal(await page.getByTestId('f-amount').inputValue(), '180');
+    assert.equal(await page.locator('input[type=date]').inputValue(), '2026-11-22');
+    // 日期與經手人不重疊
+    const d = await page.locator('input[type=date]').boundingBox(); const h = await page.getByTestId('f-handler').boundingBox();
+    assert.ok(d.x + d.width <= h.x + 1, `日期欄(${d.x + d.width})不應蓋到經手人(${h.x})`);
     await page.screenshot({ path: 'screenshots/08-receipt.png', fullPage: true });
     await page.getByTestId('submit').click();
-    await page.getByTestId('submit-msg').filter({ hasText: '已上傳' }).waitFor();
+    await page.getByTestId('next-banner').filter({ hasText: '已上傳' }).waitFor();
+  });
+
+  await step('連續作業：拍下一張自動辨識（一般收據走 AI）', async () => {
+    await page.getByTestId('shoot-next').waitFor();
+    await page.getByTestId('camera-input').setInputFiles('scripts/test-receipt.jpg');
+    await page.getByTestId('ocr-msg').filter({ hasText: 'AI 已辨識' }).waitFor({ timeout: 15000 });
+    assert.ok((await page.getByTestId('f-item').inputValue()).includes('展示文具行'));
+    await page.getByTestId('submit').click();
+    await page.getByTestId('next-banner').filter({ hasText: '本次已送 2 張' }).waitFor();
   });
 
   await step('飛航模式拍照 → 進入待同步佇列（橘色徽章）', async () => {
     await ctx.setOffline(true);
     await page.getByTestId('camera-input').setInputFiles('scripts/test-receipt.jpg');
+    await page.getByTestId('ocr-msg').filter({ hasText: '離線中' }).waitFor({ timeout: 15000 });
     await page.getByTestId('f-item').fill('離線測試_水');
     await page.getByTestId('f-amount').fill('300');
     await page.getByTestId('submit').click();
-    await page.getByTestId('submit-msg').filter({ hasText: '待同步' }).waitFor();
+    await page.getByTestId('next-banner').filter({ hasText: '待同步' }).waitFor();
     assert.equal(await page.getByTestId('queue-badge').innerText(), '1');
     await page.screenshot({ path: 'screenshots/09-offline-queue.png', fullPage: true });
   });

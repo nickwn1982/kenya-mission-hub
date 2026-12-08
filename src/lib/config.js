@@ -21,7 +21,8 @@ export const CONFIG = {
     expense: { id: env.VITE_SHEET_EXPENSE_ID, tab: '收支明細', label: '2027肯亞短宣隊_收支登記表' },
     fund: { id: env.VITE_SHEET_FUND_ID, tab: '收支明細', label: '2027 肯亞公積金收支表' },
   },
-  team: list(env.VITE_TEAM_MEMBERS),
+  // 格式：姓名 或 姓名|Gmail（逗號分隔），有 Gmail 時以登入帳號對應經手人
+  team: list(env.VITE_TEAM_LIST || env.VITE_TEAM_MEMBERS).map((t) => { const [name, email = ''] = t.split('|').map((x) => x.trim()); return { name, email: email.toLowerCase() }; }),
   meet: [
     { name: '主會議室', url: env.VITE_MEET_MAIN },
     { name: 'RPG 1', url: env.VITE_MEET_RPG1 },
@@ -50,6 +51,19 @@ export const TRIP = {
     { date: '2027-01-23', title: '返抵台灣', note: '' },
   ],
 };
+
+/** 姓名正規化：Google 帳號常用「溫」，表單用「温」；去空白 */
+export const normName = (s = '') => s.replace(/溫/g, '温').replace(/\s+/g, '');
+/** 依登入者對應經手人：Gmail 相符 > 姓名相符 > null */
+export function matchMember(user) {
+  if (!user) return null;
+  const email = (user.email || '').toLowerCase();
+  const byEmail = CONFIG.team.find((m) => m.email && m.email === email);
+  if (byEmail) return byEmail.name;
+  const n = normName(user.name || '');
+  const byName = CONFIG.team.find((m) => n && (n.includes(normName(m.name)) || normName(m.name).includes(n)));
+  return byName ? byName.name : null;
+}
 
 export const OFFLINE_LIMIT_BYTES = 50 * 1024 * 1024;
 export const OFFLINE_SINGLE_FILE_LIMIT = 8 * 1024 * 1024;
