@@ -154,7 +154,7 @@ function SettingsCard({ ctx, logout }) {
       <ThemeSwitch theme={ctx.theme} setTheme={ctx.setTheme} />
       <dl className="text-xs text-muted grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
         <dt>資料模式</dt><dd>{USE_MOCK ? '展示模式（假資料）' : '真實 Google 模式'}</dd>
-        <dt>AI Proxy</dt><dd>{CONFIG.aiProxyUrl ? '已設定' : '未設定（使用本機規則解析）'}</dd>
+        <dt>AI Proxy</dt><dd>{!CONFIG.ai.enabled ? '未設定（使用本機規則解析）' : CONFIG.ai.backend === 'worker' ? 'Cloudflare Worker' : 'Netlify Functions'}</dd>
         <dt>帳號</dt><dd>{ctx.user?.email || '未登入'}</dd>
         <dt>版本</dt><dd>v1.0.0</dd>
       </dl>

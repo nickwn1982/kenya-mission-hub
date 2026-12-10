@@ -50,13 +50,13 @@ export function localParse(query, today = new Date()) {
   return { dateFrom, dateTo, keywords: [...new Set(keywords)].slice(0, 4), folder, explain: '本機規則解析', source: 'local' };
 }
 
-async function post(path, body, timeoutMs = 20000) {
-  if (!CONFIG.aiProxyUrl) throw new Error('AI Proxy 尚未設定');
+async function post(url, body, timeoutMs = 20000) {
+  if (!CONFIG.ai.enabled) throw new Error('AI Proxy 尚未設定');
   if (!navigator.onLine) throw new Error('目前離線');
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const res = await fetch(`${CONFIG.aiProxyUrl}${path}`, {
+    const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(accessToken() ? { Authorization: `Bearer ${accessToken()}` } : {}) },
       body: JSON.stringify(body), signal: ctrl.signal,
@@ -67,12 +67,15 @@ async function post(path, body, timeoutMs = 20000) {
       throw new Error(`AI Proxy ${res.status}${detail ? `：${detail}` : ''}`);
     }
     return await res.json();
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('AI 回應逾時，請稍後再試');
+    throw e;
   } finally { clearTimeout(t); }
 }
 
 export async function parseQuery(query) {
   try {
-    const r = await post('/api/nl-search', { action: 'parse', query, today: ymd(), folders: FOLDER_HINTS.map(({ key, label }) => ({ key, label })) });
+    const r = await post(CONFIG.ai.search, { action: 'parse', query, today: ymd(), folders: FOLDER_HINTS.map(({ key, label }) => ({ key, label })) });
     return { ...localParse(query), ...r, source: 'gemini' };
   } catch {
     return localParse(query);
@@ -81,11 +84,11 @@ export async function parseQuery(query) {
 
 export async function summarize(query, docs) {
   try {
-    const r = await post('/api/nl-search', { action: 'summarize', query, docs }, 30000);
+    const r = await post(CONFIG.ai.search, { action: 'summarize', query, docs }, 30000);
     return r.summary || '';
   } catch { return ''; }
 }
 
 export async function ocrReceipt(imageBase64, mimeType = 'image/jpeg') {
-  return post('/api/ocr-receipt', { imageBase64, mimeType }, 40000);
+  return post(CONFIG.ai.ocr, { imageBase64, mimeType }, 40000);
 }

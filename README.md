@@ -66,6 +66,56 @@ bash scripts/set-gh-vars.sh nickwn1982/kenya-mission-hub
 
 > 隱私考量：GitHub Pages 免費版的 repo 必須公開，而且 Meet 連結會出現在公開的 JS 裡。如果想更保密，可以改部署到 Cloudflare Pages 並開啟 Cloudflare Access（50 人以內免費，用 Email OTP 白名單），那時 `VITE_BASE` 改成 `/`。
 
+## Netlify + Supabase 記帳（2026-12 新增）
+
+收據原檔一樣存在 Google Drive 的 5-2／5-3，Supabase 只存帳務資料：帳目、分攤、預繳和匯率。
+
+| 檔案 | 用途 |
+|---|---|
+| `supabase/migrations/001_kenya_vbs_finance.sql` | 5 張表、`v_member_settlement`／`v_pool_summary`、`create_expense_with_splits` RPC、RLS（整份貼進 SQL Editor） |
+| `src/lib/supabase.ts`、`src/types/finance.ts` | 前端連線、登入、RPC 呼叫與型別 |
+| `src/lib/offlineSyncQueue.ts` | 離線記帳佇列：`queued → uploading_drive → syncing_supabase → synced`（`failed`／`auth_required`） |
+| `netlify.toml`、`netlify/functions/*.mts` | 部署設定；Gemini Proxy（`gemini-search`、`ocr-receipt`），金鑰只在 Netlify 環境變數 |
+
+設定了 `VITE_SUPABASE_URL` 之後，「快拍單據」送出會改走 Drive → Supabase，再補寫試算表。沒設定的話維持原本 Drive → 試算表的流程。
+
+### Supabase Dashboard
+1. 新增專案（Region 選 Singapore 或 Tokyo）→ SQL Editor 貼上 `001_kenya_vbs_finance.sql` 執行
+2. 把檔案末尾的 6 人白名單範本填好 Gmail（**小寫**）後執行；財務 `finance`、出納 `treasurer`
+3. Authentication → Sign In / Providers → Google：啟用，填入 Google OAuth **Client ID 與 Client Secret**
+4. Authentication → URL Configuration：
+   - Site URL：`https://<你的站>.netlify.app`
+   - Redirect URLs：`https://<你的站>.netlify.app/**`、`http://localhost:8888/**`、`http://localhost:5173/**`（要測 Deploy Preview 再加 `https://deploy-preview-*--<你的站>.netlify.app/**`）
+5. Project Settings → API：複製 Project URL 與 anon public key（**不要**用 service_role）
+
+### Google Cloud Console（同一個 OAuth Client）
+- 已授權的 JavaScript 來源：新增 `https://<你的站>.netlify.app`、`http://localhost:8888`（Drive 用的 GIS Token Client 看的是這裡）
+- 已授權的重新導向 URI：新增 `https://<project-ref>.supabase.co/auth/v1/callback`（Supabase Google 登入用）
+- OAuth 同意畫面的測試使用者維持 6 位隊員
+
+### Netlify Dashboard
+1. Add new site → Import from GitHub → `nickwn1982/kenya-mission-hub`（建置設定會讀 `netlify.toml`）
+2. Site configuration → Environment variables：
+   - 前端（Scope：Builds）：`VITE_USE_MOCK=false`、`VITE_GOOGLE_CLIENT_ID`、`VITE_SUPABASE_URL`、`VITE_SUPABASE_ANON_KEY`、所有 `VITE_FOLDER_*`、`VITE_SHEET_*`、`VITE_TEAM_MEMBERS`、`VITE_MEET_*`、`VITE_RATE_*`；`VITE_AI_PROXY_URL` **不要設**
+   - 後端（Scope：Functions，標記 Secret）：`GEMINI_API_KEY`、`ALLOWED_EMAILS`、`GOOGLE_CLIENT_ID`
+3. 部署完成後，到 Tools 分頁的「顯示與設定」確認 AI Proxy 顯示「Netlify Functions」
+
+> GitHub Actions 仍會在 push 時部署到 GitHub Pages。正式改用 Netlify 後，可以把 `.github/workflows/deploy.yml` 停用或刪除，避免同時有兩個網址。
+
+### 本機驗證
+```bash
+npm test                          # 既有測試 + Supabase SQL（PGlite）+ Netlify Functions
+npm run typecheck
+node scripts/offline-sync.e2e.mjs # 離線佇列 10 種斷線情境（Playwright）
+npx netlify dev                   # http://localhost:8888，同時跑 Vite 與 Functions
+curl -s -X POST http://localhost:8888/.netlify/functions/gemini-search \
+  -H 'Content-Type: application/json' \
+  -d '{"action":"parse","query":"昨天開會資料","today":"2026-12-10"}'
+```
+本機若設定了 `ALLOWED_EMAILS`，curl 會回 401（需要隊員 Token），屬於正常。
+
+手機斷網測試：登入 Google 與記帳系統 → 開飛航模式拍 2 張單據（記帳同步卡顯示 2 筆）→ 關飛航模式，約 1–2 秒自動同步 → Supabase Table Editor 看到 `expenses`／`expense_splits`，Drive 5-3 出現照片。要測中途斷線：上傳第一張時立刻開飛航模式，恢復後同一張只會在 Drive 出現一次，帳也只入一次。
+
 ## 驗收清單（正式上線後在手機上測）
 - [ ] Safari／Chrome 加入主畫面後，顯示短宣 LOGO 並全螢幕啟動
 - [ ] 用不同隊員帳號登入，「資料工具 → 我的資料夾權限」跟 Drive 一致（00 顯示唯讀）

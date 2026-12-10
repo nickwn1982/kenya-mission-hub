@@ -6,6 +6,13 @@ export const USE_MOCK = env.VITE_USE_MOCK !== 'false' || !env.VITE_GOOGLE_CLIENT
 export const CONFIG = {
   clientId: env.VITE_GOOGLE_CLIENT_ID || '',
   aiProxyUrl: (env.VITE_AI_PROXY_URL || '').replace(/\/$/, ''),
+  // AI 端點：預設走同網域 Netlify Functions；若仍設定 VITE_AI_PROXY_URL（GitHub Pages + Cloudflare Worker）則沿用舊 Worker
+  ai: (() => {
+    const worker = (env.VITE_AI_PROXY_URL || '').replace(/\/$/, '');
+    if (worker) return { enabled: true, backend: 'worker', search: `${worker}/api/nl-search`, ocr: `${worker}/api/ocr-receipt` };
+    const enabled = env.VITE_AI_NETLIFY !== 'false';
+    return { enabled, backend: 'netlify', search: '/.netlify/functions/gemini-search', ocr: '/.netlify/functions/ocr-receipt' };
+  })(),
   folders: {
     root: env.VITE_FOLDER_ROOT,
     lesson: env.VITE_FOLDER_LESSON,

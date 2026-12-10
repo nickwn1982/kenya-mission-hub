@@ -24,7 +24,8 @@ function loadGis() {
 }
 
 function restore() {
-  if (token) return token;
+  if (token && token.expiresAt > Date.now() + 60_000) return token;
+  token = null;
   try {
     const t = JSON.parse(localStorage.getItem(TOKEN_KEY) || 'null');
     if (t && t.expiresAt > Date.now() + 60_000) token = t;
@@ -132,13 +133,19 @@ export const google = {
   async download(id) {
     return (await gfetch(`${DRIVE}/files/${id}?alt=media&supportsAllDrives=true`)).blob();
   },
-  async upload(blob, name, parentId) {
-    const meta = { name, parents: [parentId], mimeType: blob.type || 'image/jpeg' };
+  /** extraMeta 例如 { appProperties: { client_tx_id } }，供斷線重試時找回已上傳的檔案 */
+  async upload(blob, name, parentId, extraMeta = {}) {
+    const meta = { name, parents: [parentId], mimeType: blob.type || 'image/jpeg', ...extraMeta };
     const form = new FormData();
     form.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
     form.append('file', blob);
     const res = await gfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id,webViewLink', { method: 'POST', body: form });
     return res.json();
+  },
+  /** 依 appProperties 找檔（只會找到本 App 建立的檔案） */
+  async findByAppProperty(key, value, parentId) {
+    const cond = `appProperties has { key='${q(key)}' and value='${q(value)}' }`;
+    return this.list(parentId ? `${cond} and '${parentId}' in parents` : cond, { pageSize: 5 });
   },
   async sheetValues(sheetId, range) {
     const r = await gfetch(`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${encodeURIComponent(range)}`);

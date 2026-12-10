@@ -7,7 +7,14 @@ import { compressImage, blobToBase64, fmtBytes } from '../lib/image.js';
 import { ocrReceipt } from '../lib/ai.js';
 import { google, hasValidToken } from '../lib/google.js';
 import { RECEIPT_TARGETS, receiptFileName, receiptPermission, submitReceipt, queueItems, flushQueue, removeQueueItem } from '../lib/offline.js';
-import { onDbChange } from '../lib/db.js';
+import { db, onDbChange } from '../lib/db.js';
+import { isSupabaseConfigured } from '../lib/supabase';
+import { enqueueExpense } from '../lib/offlineSyncQueue';
+import { receiptToExpenseInput, TEAM_CACHE_KEY } from '../lib/receiptExpense';
+import ExpenseSyncPanel from '../components/ExpenseSyncPanel.jsx';
+
+// 設定 Supabase 後，送出改走「Drive → Supabase 記帳（→ 試算表）」離線佇列；展示模式維持原流程
+const USE_SUPABASE_LEDGER = isSupabaseConfigured && !USE_MOCK;
 
 const CURRENCIES = ['TWD', 'KES', 'USD'];
 const PAY = ['現金', '轉帳', '信用卡', 'M-Pesa', '公積金萬用罐'];
@@ -85,7 +92,7 @@ export default function Receipt({ ctx }) {
         notes.push(`已讀取發票 QR（${inv.invoiceNo}）`);
       }
       // 2) Gemini：店家名稱與非電子發票收據（需登入、連網）
-      const canAi = ctx.online && (USE_MOCK ? !CONFIG.aiProxyUrl || hasValidToken() : !!CONFIG.aiProxyUrl);
+      const canAi = ctx.online && (USE_MOCK ? !CONFIG.aiProxyUrl || hasValidToken() : CONFIG.ai.enabled);
       if (canAi && !USE_MOCK && !hasValidToken() && !inv) {
         try { await ctx.login(); } catch { /* 由 App 顯示錯誤 */ }
       }
@@ -134,7 +141,20 @@ export default function Receipt({ ctx }) {
     if (!valid || locked) return;
     setBusy('上傳中…'); setMsg(null);
     try {
-      const r = await submitReceipt({ ...f, amount: Number(f.amount), rate: Number(f.rate) || '' }, blob);
+      const rec = { ...f, amount: Number(f.amount), rate: Number(f.rate) || '' };
+      if (USE_SUPABASE_LEDGER) {
+        const team = await db.get('kv', TEAM_CACHE_KEY).catch(() => null);
+        const item = await enqueueExpense(receiptToExpenseInput(rec, blob, team));
+        setMsg(ctx.online
+          ? { type: 'ok', text: `已存入記帳佇列，背景上傳 ${receiptFileName(f)} 並入帳中。` }
+          : { type: 'warn', text: '已存入本機記帳佇列（目前離線），連網後會自動同步。' });
+        setDone((d) => [{ id: item.client_tx_id, name: receiptFileName(f), queued: !ctx.online, link: null }, ...d].slice(0, 20));
+        setBlob(null); setPreview(null); setOcrMsg(null);
+        setF((s) => ({ ...blank(s.handler), target: s.target, ledger: s.ledger, currency: s.currency, payMethod: s.payMethod, category: '' }));
+        topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      const r = await submitReceipt(rec, blob);
       setMsg(r.queued
         ? { type: 'warn', text: `已存入待同步佇列${r.error ? `（${r.error.message}）` : '（目前離線）'}，恢復連線後按「一鍵批次上傳」。` }
         : { type: 'ok', text: `已上傳 ${receiptFileName(f)} 並寫入《${CONFIG.sheets[f.ledger].label}》。` });
@@ -237,6 +257,7 @@ export default function Receipt({ ctx }) {
         )}
       </section>
 
+      {USE_SUPABASE_LEDGER && <ExpenseSyncPanel ctx={ctx} />}
       <QueuePanel ctx={ctx} />
     </div>
   );
