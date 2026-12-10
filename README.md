@@ -55,7 +55,9 @@ npx wrangler deploy                         # 取得 https://kenya-mission-ai-pr
 ```
 把 Worker 網址填進 `VITE_AI_PROXY_URL`。不設定也能用：搜尋會改用本機規則解析，單據改成手動填寫。
 
-### 3. GitHub Pages
+### 3. GitHub Pages（已停用，2026-12 起改用 Netlify）
+> 正式網址為 https://kenya-vbs-2027.netlify.app。`.github/workflows/deploy.yml` 已刪除，以下僅留作紀錄。
+
 ```bash
 gh auth login
 gh repo create nickwn1982/kenya-mission-hub --public --source=. --push
@@ -75,6 +77,7 @@ bash scripts/set-gh-vars.sh nickwn1982/kenya-mission-hub
 | `supabase/migrations/001_kenya_vbs_finance.sql` | 5 張表、`v_member_settlement`／`v_pool_summary`、`create_expense_with_splits` RPC、RLS（整份貼進 SQL Editor） |
 | `src/lib/supabase.ts`、`src/types/finance.ts` | 前端連線、登入、RPC 呼叫與型別 |
 | `src/lib/offlineSyncQueue.ts` | 離線記帳佇列：`queued → uploading_drive → syncing_supabase → synced`（`failed`／`auth_required`） |
+| `src/pages/Settlement.jsx`、`src/lib/settlement.js` | 「分帳結算」分頁：公費池總覽、每人應退／需補、複製結算文字到 LINE；finance／treasurer 可核准／駁回待核銷（駁回需填原因） |
 | `netlify.toml`、`netlify/functions/*.mts` | 部署設定；Gemini Proxy（`gemini-search`、`ocr-receipt`），金鑰只在 Netlify 環境變數 |
 
 設定了 `VITE_SUPABASE_URL` 之後，「快拍單據」送出會改走 Drive → Supabase，再補寫試算表。沒設定的話維持原本 Drive → 試算表的流程。
@@ -100,7 +103,7 @@ bash scripts/set-gh-vars.sh nickwn1982/kenya-mission-hub
    - 後端（Scope：Functions，標記 Secret）：`GEMINI_API_KEY`、`ALLOWED_EMAILS`、`GOOGLE_CLIENT_ID`
 3. 部署完成後，到 Tools 分頁的「顯示與設定」確認 AI Proxy 顯示「Netlify Functions」
 
-> GitHub Actions 仍會在 push 時部署到 GitHub Pages。正式改用 Netlify 後，可以把 `.github/workflows/deploy.yml` 停用或刪除，避免同時有兩個網址。
+> GitHub Pages 自動部署已移除（刪除 `.github/workflows/deploy.yml`）。舊的 github.io 網址要完全下架，請到 GitHub → Settings → Pages 按「Unpublish site」。
 
 ### 本機驗證
 ```bash

@@ -9,7 +9,7 @@
     "preview": "vite preview --port 4173",
     "icons": "python3 scripts/make_icons.py",
     "test:e2e": "npm run build && node scripts/e2e.mjs",
-    "test": "node scripts/worker.test.mjs && node scripts/docparse.test.mjs && node scripts/ledger.test.mjs && npm run test:sql && npm run test:functions",
+    "test": "node scripts/worker.test.mjs && node scripts/docparse.test.mjs && node scripts/ledger.test.mjs && node scripts/settlement.test.mjs && npm run test:sql && npm run test:functions",
     "typecheck": "tsc -p tsconfig.json",
     "test:sql": "node scripts/finance-sql.test.mjs",
     "test:functions": "node scripts/netlify-functions.test.mjs"

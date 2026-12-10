@@ -2,7 +2,7 @@
 // 前端只用 anon key（公開值）；資料權限全部由資料庫 RLS 控制。
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
 import type {
-  CreateExpenseParams, CreateExpenseResult, ExchangeRate, MemberSettlement, PoolSummary, TeamMember,
+  CreateExpenseParams, CreateExpenseResult, ExchangeRate, ExpenseStatus, MemberSettlement, PendingExpense, PoolSummary, TeamMember,
 } from '../types/finance';
 
 const env = import.meta.env;
@@ -129,4 +129,31 @@ export async function fetchPoolSummary(): Promise<PoolSummary | null> {
   const { data, error } = await client().from('v_pool_summary').select('*').maybeSingle();
   if (error) throw error;
   return (data as PoolSummary | null) ?? null;
+}
+
+/** 待核銷清單（含代墊人姓名）；RLS 讓全體團員可讀，核准／駁回由 RLS 限 finance/treasurer */
+export async function fetchPendingExpenses(): Promise<PendingExpense[]> {
+  const { data, error } = await client()
+    .from('expenses')
+    .select('id, expense_date, stage, category, description, vendor, currency, amount, twd_amount, funding_source, paid_by_member_id, pay_method, note, drive_url, created_at, created_by')
+    .eq('status', 'pending')
+    .order('expense_date', { ascending: true })
+    .order('created_at', { ascending: true });
+  if (error) throw error;
+  return (data || []) as PendingExpense[];
+}
+
+/**
+ * 核准／駁回一筆帳。只更新仍為 pending 的列，避免兩位財務同時操作時重複核銷；
+ * 回傳 false 代表這筆已被別人處理（或沒有權限，RLS 會讓更新 0 列）。
+ */
+export async function reviewExpense(id: string, status: Exclude<ExpenseStatus, 'pending'>, reviewNote?: string | null): Promise<boolean> {
+  const { data, error } = await client()
+    .from('expenses')
+    .update({ status, review_note: reviewNote?.trim() || null })
+    .eq('id', id)
+    .eq('status', 'pending')
+    .select('id');
+  if (error) throw error;
+  return (data || []).length > 0;
 }

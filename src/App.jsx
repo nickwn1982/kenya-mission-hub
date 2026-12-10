@@ -6,6 +6,7 @@ import Home from './pages/Home.jsx';
 import Scripts from './pages/Scripts.jsx';
 import Receipt from './pages/Receipt.jsx';
 import Tools from './pages/Tools.jsx';
+import Settlement from './pages/Settlement.jsx';
 import { useOnline, useQueueCount, useLocalState, useExpenseQueue } from './lib/hooks.js';
 import { USE_MOCK } from './lib/config.js';
 import { signIn, signOut, hasValidToken, google } from './lib/google.js';
@@ -70,6 +71,7 @@ export default function App() {
         {tab === 'home' && <Home ctx={ctx} />}
         {tab === 'scripts' && <Scripts ctx={ctx} />}
         {tab === 'receipt' && <Receipt ctx={ctx} />}
+        {tab === 'settle' && <Settlement ctx={ctx} />}
         {tab === 'tools' && <Tools ctx={ctx} logout={logout} />}
       </main>
 

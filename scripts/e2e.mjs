@@ -97,6 +97,22 @@ try {
     await page.screenshot({ path: 'screenshots/07-tools.png', fullPage: true });
   });
 
+  await step('分帳結算：每人淨額、複製文字、核准／駁回', async () => {
+    await page.getByTestId('nav-settle').click();
+    await page.getByTestId('settlement-members').waitFor();
+    assert.equal(await page.getByTestId('settlement-row').count(), 6, '應列出 6 位團員');
+    assert.match(await page.getByTestId('settlement-me').innerText(), /應退/);
+    assert.equal(await page.getByTestId('pending-item').count(), 2);
+    await page.getByTestId('pending-approve').first().click();
+    await page.waitForFunction(() => document.querySelectorAll('[data-testid=pending-item]').length === 1);
+    await page.getByTestId('pending-reject').first().click();
+    assert.ok(await page.getByRole('button', { name: '確定駁回' }).isDisabled(), '未填原因不能駁回');
+    await page.getByPlaceholder('駁回原因（必填）').fill('缺收據');
+    await page.getByRole('button', { name: '確定駁回' }).click();
+    await page.getByText('目前沒有待核銷的帳').waitFor();
+    await page.screenshot({ path: 'screenshots/09-settlement.png', fullPage: true });
+  });
+
   await step('單據快拍：電子發票 QR 自動辨識＋經手人對應登入者＋送出', async () => {
     await page.getByTestId('nav-receipt').click();
     assert.equal(await page.getByTestId('f-handler').inputValue(), '温國政', '經手人應自動對應登入者（溫→温）');

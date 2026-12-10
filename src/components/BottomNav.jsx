@@ -1,16 +1,17 @@
-import { LayoutDashboard, BookOpenText, Camera, Wrench } from 'lucide-react';
+import { LayoutDashboard, BookOpenText, Camera, Scale, Wrench } from 'lucide-react';
 
 const TABS = [
   { key: 'home', label: '首頁戰情', Icon: LayoutDashboard },
   { key: 'scripts', label: '劇本敬拜', Icon: BookOpenText },
   { key: 'receipt', label: '快拍單據', Icon: Camera },
+  { key: 'settle', label: '分帳結算', Icon: Scale },
   { key: 'tools', label: '資料工具', Icon: Wrench },
 ];
 
 export default function BottomNav({ tab, setTab, pending }) {
   return (
     <nav className="fixed bottom-0 inset-x-0 z-30 bg-card/95 backdrop-blur border-t border-line safe-bottom" aria-label="主導覽">
-      <div className="max-w-3xl mx-auto grid grid-cols-4">
+      <div className="max-w-3xl mx-auto grid grid-cols-5">
         {TABS.map(({ key, label, Icon }) => {
           const on = tab === key;
           return (
@@ -20,7 +21,7 @@ export default function BottomNav({ tab, setTab, pending }) {
               <Icon size={24} strokeWidth={on ? 2.6 : 2} />
               {label}
               {key === 'receipt' && pending > 0 && (
-                <span data-testid="queue-badge" className="absolute top-1 right-[22%] min-w-5 h-5 px-1 rounded-full bg-orange-500 text-white text-[11px] leading-5 font-black">{pending}</span>
+                <span data-testid="queue-badge" className="absolute top-1 right-[18%] min-w-5 h-5 px-1 rounded-full bg-orange-500 text-white text-[11px] leading-5 font-black">{pending}</span>
               )}
             </button>
           );
