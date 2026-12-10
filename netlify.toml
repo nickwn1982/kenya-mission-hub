@@ -21,11 +21,8 @@
   autoLaunch = false
 
 # ---------- Redirects（由上而下，第一條符合即生效）----------
-# Functions 不可被 SPA fallback 吃掉
-[[redirects]]
-  from = "/.netlify/functions/*"
-  to = "/.netlify/functions/:splat"
-  status = 200
+# /.netlify/functions/* 由 Netlify 平台優先處理，不會被 SPA fallback 吃掉；
+# 不可對 /.netlify/ 路徑寫 redirect（Netlify 會判定為 invalid redirect rule）
 
 # SPA fallback：靜態檔存在時 Netlify 會優先回檔案（未加 force）
 [[redirects]]

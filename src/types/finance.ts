@@ -95,6 +95,11 @@ export interface PoolSummary {
   pending_count: number;
 }
 
+/** 結算頁待核銷清單用的欄位子集 */
+export type PendingExpense = Pick<Expense,
+  'id' | 'expense_date' | 'stage' | 'category' | 'description' | 'vendor' | 'currency' | 'amount' | 'twd_amount'
+  | 'funding_source' | 'paid_by_member_id' | 'pay_method' | 'note' | 'drive_url' | 'created_at' | 'created_by'>;
+
 export interface CustomSplit {
   member_id: string;
   share_amount: number;
