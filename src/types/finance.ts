@@ -14,6 +14,8 @@ export interface TeamMember {
   display_name: string;
   role: MemberRole;
   is_active: boolean;
+  /** 002：備用登入信箱（同一人兩個 Google 帳號） */
+  alt_emails?: string[];
   created_at: string;
 }
 

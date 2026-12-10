@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { DownloadCloud, Loader2, Trash2, FolderLock, FolderOpen, Languages, PhoneCall, Settings, HardDrive, CheckCircle2, ExternalLink, Volume2 } from 'lucide-react';
+import { DownloadCloud, Loader2, Trash2, FolderLock, FolderOpen, Languages, PhoneCall, Settings, HardDrive, CheckCircle2, ExternalLink, Volume2, Map as MapIcon } from 'lucide-react';
 import ThemeSwitch from '../components/ThemeSwitch.jsx';
 import { syncOfflinePack, packMeta, packItems, clearPack } from '../lib/offline.js';
 import { folderOverview } from '../lib/data.js';
 import { onDbChange } from '../lib/db.js';
 import { fmtBytes } from '../lib/image.js';
 import { SEMA } from '../lib/sema.js';
+import { BORDERLINES } from '../lib/v2content.js';
 import { USE_MOCK, CONFIG, OFFLINE_LIMIT_BYTES } from '../lib/config.js';
 
 export default function Tools({ ctx, logout }) {
@@ -13,6 +14,7 @@ export default function Tools({ ctx, logout }) {
     <div className="space-y-4">
       <OfflinePack ctx={ctx} />
       <Emergency />
+      <MinistryTools />
       <SemaCards />
       <Folders ctx={ctx} />
       <SettingsCard ctx={ctx} logout={logout} />
@@ -91,6 +93,26 @@ function Emergency() {
   );
 }
 
+/** 延伸事工入口：《穿越邊界》與 Sema 卡並列 */
+function MinistryTools() {
+  return (
+    <section className="grid grid-cols-2 gap-2" data-testid="ministry-tools">
+      <a href={BORDERLINES.url} target="_blank" rel="noopener noreferrer" className="card p-3 flex flex-col gap-1" data-testid="borderlines">
+        <MapIcon className="text-accent" />
+        <span className="font-black leading-tight">{BORDERLINES.title}</span>
+        <span className="text-xs text-muted">{BORDERLINES.note}</span>
+        <span className="text-xs text-accent font-bold flex items-center gap-1 mt-auto pt-1">開啟 APP<ExternalLink size={12} /></span>
+      </a>
+      <a href="#sema" className="card p-3 flex flex-col gap-1" onClick={(e) => { e.preventDefault(); document.querySelector('[data-testid=sema]')?.scrollIntoView({ behavior: 'smooth' }); }}>
+        <Languages className="text-accent" />
+        <span className="font-black leading-tight">Sema 三語離線翻譯卡</span>
+        <span className="text-xs text-muted">中／英／斯瓦希里語，內建離線</span>
+        <span className="text-xs text-accent font-bold mt-auto pt-1">往下查看</span>
+      </a>
+    </section>
+  );
+}
+
 function SemaCards() {
   const [g, setG] = useState(0);
   const speak = (text) => {
@@ -156,7 +178,7 @@ function SettingsCard({ ctx, logout }) {
         <dt>資料模式</dt><dd>{USE_MOCK ? '展示模式（假資料）' : '真實 Google 模式'}</dd>
         <dt>AI Proxy</dt><dd>{!CONFIG.ai.enabled ? '未設定（使用本機規則解析）' : CONFIG.ai.backend === 'worker' ? 'Cloudflare Worker' : 'Netlify Functions'}</dd>
         <dt>帳號</dt><dd>{ctx.user?.email || '未登入'}</dd>
-        <dt>版本</dt><dd>v1.0.0</dd>
+        <dt>版本</dt><dd>v2.0.0</dd>
       </dl>
       {!USE_MOCK && ctx.user && <button className="btn-ghost w-full" onClick={logout}>登出 Google</button>}
       <p className="text-xs text-muted">安裝：iPhone 用 Safari →「分享」→「加入主畫面」；Android 用 Chrome → 選單 →「安裝應用程式」。</p>
