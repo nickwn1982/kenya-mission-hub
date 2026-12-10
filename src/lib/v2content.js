@@ -8,29 +8,25 @@ const env = import.meta.env;
 export const WORSHIP_SETS = [
   {
     key: 'maasai',
-    title: '馬賽兒童營詩歌',
-    sub: '5 首＋〈One Way〉簡化版',
-    playlist: 'https://music.youtube.com/watch?v=rIOTdPgX010&list=QPWc0AotFx9d8D0jnhWGCm1FhCshJOyKnxh',
+    title: '馬賽兒童營帶動唱',
+    sub: '只唱一首',
     songs: [
-      { title: 'Jesus Loves Me', url: 'https://www.youtube.com/watch?v=rIOTdPgX010' },
-      { title: 'This Little Light of Mine', url: 'https://www.youtube.com/watch?v=Z8d7LJhcRUk' },
-      { title: 'My God Is So Big', url: 'https://www.youtube.com/watch?v=xwy__ZpQ2N0' },
-      { title: 'Jesus You Are My Superhero', url: 'https://www.youtube.com/watch?v=a_QBlJ4_LYg' },
-      { title: 'Hakuna Mungu Kama Wewe', url: 'https://www.youtube.com/watch?v=GY7KTxxk-HI' },
+      { title: 'One Way（Hillsong Kids 歌詞版）', url: 'https://youtu.be/j6lrgIITgIk' },
     ],
-    note: '12/7 決議：保留〈One Way〉帶動唱（簡化版）。',
+    note: '12/10 群組定案：帶動唱只要〈One Way〉一首。',
   },
   {
     key: 'sunday',
-    title: '1/17 華人教會主日敬拜',
-    sub: '主選＋奉獻＋備案',
-    playlist: 'https://music.youtube.com/watch?v=YaJ5gof0YNQ&list=QPdJBGx0V6JSLcGARKMcarFFaWDKaW8tuCe',
-    groups: [
-      { label: '主選', songs: ['恩典之路', '我們愛', '泥土的禱告'] },
-      { label: '奉獻', songs: ['主我獻上生命給你／我的生命獻給祢'] },
-      { label: '備案', songs: ['這一生最美的祝福', '恩典的記號'] },
+    title: '1/17 內羅畢靈糧堂主日敬拜',
+    sub: '12/10 最後定案 5 首',
+    songs: [
+      { title: '1. 更深呼求', url: 'https://youtu.be/W2RFCVru338', note: '往左走往右走動作請看 3:15', jump: { label: '跳到 3:15 看動作', url: 'https://youtu.be/W2RFCVru338?t=195' } },
+      { title: '2. 主的喜樂是我力量', url: 'https://youtu.be/MEHMGqHh9ZY' },
+      { title: '3. 能不能／一生愛你', url: 'https://youtu.be/wEyGaadFADU' },
+      { title: '4. 我們愛', url: 'https://youtu.be/fUijjKO3lYU' },
+      { title: '5. 奉獻歌：恩典之路', url: 'https://youtu.be/0Q444bzsehU' },
     ],
-    note: '講道主題《真正高品質的人生》（加拉太書 5:22–24）',
+    note: '講道主題《真正高品質的人生》（加拉太書 5:22–24）。練團前請大家先多聽多唱。',
   },
 ];
 
@@ -43,7 +39,7 @@ export const VENUE = {
 };
 
 export const REHEARSALS = [
-  { date: '2026-12-18', time: '18:30–20:30', title: '敬拜彩排', venue: true },
+  { date: '2026-12-18', time: '19:00', title: '敬拜練團', note: '場地待確認（各教會或付費練團室）', venue: false },
   { date: '2026-12-20', time: '14:00–18:00', title: '戲劇彩排', venue: true },
   { date: '2027-01-06', time: '', title: '巴拿巴學院課堂試演', note: '比照戶外：用充電藍牙喇叭', venue: false },
 ];
@@ -52,7 +48,7 @@ export const REHEARSALS = [
 export const ITINERARY = [
   { date: '2027-01-15', title: '台灣出發', note: '機場集合（時間依機票）' },
   { date: '2027-01-16', title: '抵達奈洛比', note: '過海關兩兩分開、迅速通關；換匯、調時差' },
-  { date: '2027-01-17', title: '華人教會主日', note: '主日敬拜＋講道《真正高品質的人生》' },
+  { date: '2027-01-17', title: '內羅畢靈糧堂主日', note: '主日敬拜 5 首＋講道《真正高品質的人生》' },
   { date: '2027-01-18', title: '馬賽品格營 Day 1', note: '約拿與大魚｜無電無網', offline: true, camp: 0 },
   { date: '2027-01-19', title: '馬賽品格營 Day 2', note: '大衛與歌利亞｜無電無網', offline: true, camp: 1 },
   { date: '2027-01-20', title: '馬賽品格營 Day 3', note: '好撒瑪利亞人｜無電無網', offline: true, camp: 2 },

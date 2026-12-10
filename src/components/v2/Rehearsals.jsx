@@ -3,7 +3,7 @@ import { CalendarDays, Music, Drama, GraduationCap, Navigation, Copy, Check, Loc
 import { REHEARSALS, VENUE } from '../../lib/v2content.js';
 import { daysBetween, parseYmd, fmtMD, ymd } from '../../lib/dates.js';
 
-const iconOf = (t) => (t.includes('敬拜') ? Music : t.includes('戲劇') ? Drama : GraduationCap);
+const iconOf = (t) => ((t.includes('敬拜') || t.includes('練團')) ? Music : t.includes('戲劇') ? Drama : GraduationCap);
 
 /** 首頁「行前排練」：時間公開；地點與導航只在隊員驗證後渲染 */
 export default function Rehearsals({ member }) {
@@ -52,7 +52,7 @@ function VenueNav() {
       <div>
         <div className="font-black">{VENUE.name}</div>
         <div className="text-sm" data-testid="venue-address">{VENUE.address}</div>
-        <div className="text-xs text-muted">12/18 敬拜、12/20 戲劇彩排地點</div>
+        <div className="text-xs text-muted">12/20 戲劇彩排地點</div>
       </div>
       <div className="grid grid-cols-3 gap-2">
         <a href={VENUE.google} target="_blank" rel="noopener noreferrer" className="btn-primary !px-2 !py-2.5 text-sm" data-testid="nav-google"><Navigation size={16} />Google</a>
