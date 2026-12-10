@@ -71,3 +71,7 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Frame-Options = "DENY"
+    # 只限制 script-src：擋下 Netlify 免費方案「Powered by Netlify」徽章（其 iframe 內為 inline script）。
+    # 自家 bundle / SW / pdf.js worker 皆為同源 'self'；Google 登入元件來自 accounts.google.com。
+    # 刻意不設 default-src / style-src / img-src / connect-src，以免影響 Tailwind、blob: 預覽、Drive/Sheets/Supabase 呼叫。
+    Content-Security-Policy = "script-src 'self' https://accounts.google.com https://apis.google.com"
