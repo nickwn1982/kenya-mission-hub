@@ -1,6 +1,8 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { onDbChange } from './db.js';
 import { queueCount } from './offline.js';
+import { getValidSession, onSupabaseAuthChange, isSupabaseConfigured } from './supabase';
+import { subscribeQueue } from './offlineSyncQueue';
 
 export function useOnline() {
   const [online, setOnline] = useState(navigator.onLine);
@@ -65,4 +67,25 @@ export function useWakeLock() {
   }, [acquire]);
 
   return { supported, active, toggle };
+}
+
+// ---------------- Supabase 記帳 ----------------
+
+/** Supabase 登入狀態（離線時沿用本機 session，不會因斷網被登出） */
+export function useSupabaseSession() {
+  const [session, setSession] = useState(null);
+  const [ready, setReady] = useState(!isSupabaseConfigured);
+  useEffect(() => {
+    if (!isSupabaseConfigured) return undefined;
+    getValidSession().then((s) => { setSession(s); setReady(true); }).catch(() => setReady(true));
+    return onSupabaseAuthChange(setSession);
+  }, []);
+  return { session, ready };
+}
+
+/** 記帳佇列狀態：pending、failed、authRequired、syncing… */
+export function useExpenseQueue() {
+  const [state, setState] = useState({ pending: 0, failed: 0, authRequired: false, authProvider: null, syncing: false, lastSyncAt: null, lastError: null });
+  useEffect(() => (isSupabaseConfigured ? subscribeQueue(setState) : undefined), []);
+  return state;
 }

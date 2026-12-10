@@ -1,10 +1,17 @@
 import { openDB } from 'idb';
 
-const dbp = openDB('kenya-hub', 1, {
-  upgrade(db) {
-    db.createObjectStore('pack', { keyPath: 'id' });   // 離線包內容
-    db.createObjectStore('queue', { keyPath: 'id' });  // 待同步單據
-    db.createObjectStore('kv');                        // 設定/中繼資料
+const dbp = openDB('kenya-hub', 2, {
+  upgrade(db, oldVersion) {
+    if (oldVersion < 1) {
+      db.createObjectStore('pack', { keyPath: 'id' });   // 離線包內容
+      db.createObjectStore('queue', { keyPath: 'id' });  // 待同步單據（Drive → Google 試算表）
+      db.createObjectStore('kv');                        // 設定/中繼資料
+    }
+    if (oldVersion < 2) {
+      // Supabase 記帳離線佇列（Drive → create_expense_with_splits）；既有資料不受影響
+      const s = db.createObjectStore('expenseQueue', { keyPath: 'client_tx_id' });
+      s.createIndex('status', 'status');
+    }
   },
 });
 

@@ -51,7 +51,7 @@ export async function nlSearch(query) {
   }
   let summary = '';
   const docs = results.filter((r) => r.mimeType === DOC).slice(0, 3);
-  if (docs.length && CONFIG.aiProxyUrl) {
+  if (docs.length && CONFIG.ai.enabled) {
     const texts = await Promise.all(docs.map(async (d) => ({ name: d.name, text: (await google.exportDoc(d.id, 'text/plain').catch(() => '')).slice(0, 4000) })));
     summary = await summarize(query, texts);
   }

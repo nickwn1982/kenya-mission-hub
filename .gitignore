@@ -13,3 +13,4 @@ screenshots
 .DS_Store
 # 原圖可能含個資/授權素材，不進版控（圖示由腳本產出）
 src-assets/
+.netlify

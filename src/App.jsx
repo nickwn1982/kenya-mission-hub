@@ -6,11 +6,12 @@ import Home from './pages/Home.jsx';
 import Scripts from './pages/Scripts.jsx';
 import Receipt from './pages/Receipt.jsx';
 import Tools from './pages/Tools.jsx';
-import { useOnline, useQueueCount, useLocalState } from './lib/hooks.js';
+import { useOnline, useQueueCount, useLocalState, useExpenseQueue } from './lib/hooks.js';
 import { USE_MOCK } from './lib/config.js';
 import { signIn, signOut, hasValidToken, google } from './lib/google.js';
 import { MOCK_USER } from './lib/mock.js';
 import { autoMode } from './lib/dates.js';
+import { initOfflineSync } from './lib/offlineSyncQueue';
 
 export default function App() {
   const [tab, setTab] = useLocalState('kmh.tab', 'home');
@@ -19,10 +20,13 @@ export default function App() {
   const [user, setUser] = useState(USE_MOCK ? MOCK_USER : null);
   const [authMsg, setAuthMsg] = useState('');
   const online = useOnline();
-  const pending = useQueueCount();
+  const expenseQueue = useExpenseQueue();
+  const pending = useQueueCount() + expenseQueue.pending; // 舊單據佇列 + Supabase 記帳佇列
   const mode = modePref === 'auto' ? autoMode() : modePref;
 
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
+  // Supabase 記帳離線佇列：online／切回前景自動同步（未設定 Supabase 時不做事）
+  useEffect(() => (USE_MOCK ? undefined : initOfflineSync()), []);
   useEffect(() => {
     const meta = document.querySelector('meta[name="theme-color"]');
     meta?.setAttribute('content', theme === 'oled' ? '#000000' : theme === 'sun' ? '#FFFFFF' : '#B91C1C');
