@@ -108,7 +108,11 @@ export async function fetchMyMember(): Promise<TeamMember | null> {
   const s = await getValidSession();
   const email = s?.user?.email?.toLowerCase();
   if (!email) return null;
-  const { data, error } = await client().from('team_members').select('*').eq('email', email).maybeSingle();
+  // 由伺服器端 current_member_id() 判斷（含 002 的備用信箱 alt_emails）
+  const { data: id, error: rpcErr } = await client().rpc('current_member_id');
+  if (rpcErr) throw rpcErr;
+  if (!id) return null;
+  const { data, error } = await client().from('team_members').select('*').eq('id', id).maybeSingle();
   if (error) throw error;
   return (data as TeamMember | null) ?? null;
 }

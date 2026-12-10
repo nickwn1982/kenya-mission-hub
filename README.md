@@ -119,6 +119,14 @@ curl -s -X POST http://localhost:8888/.netlify/functions/gemini-search \
 
 手機斷網測試：登入 Google 與記帳系統 → 開飛航模式拍 2 張單據（記帳同步卡顯示 2 筆）→ 關飛航模式，約 1–2 秒自動同步 → Supabase Table Editor 看到 `expenses`／`expense_splits`，Drive 5-3 出現照片。要測中途斷線：上傳第一張時立刻開飛航模式，恢復後同一張只會在 Drive 出現一次，帳也只入一次。
 
+## PWA v2：12/7 會議定案內容（2026-12-10）
+- 內容集中在 `src/lib/v2content.js`（敬拜歌單、排練、9 日行程、馬賽 3 天輪站、行前檢核清單、《穿越邊界》），改文字只動這個檔。
+- 首頁分三頁：總覽／營會行程／行前清單；營會與清單是靜態資料，隨 precache 離線可用；勾選存在 `localStorage`（`kmh.checklist.v2`）。
+- 內部連結（Meet、木柵聚會地址與導航、物資表）只在隊員驗證後渲染（`src/lib/member.js`）：已登入且對得到 `VITE_TEAM_MEMBERS`；離線時沿用最後一次驗證紀錄，登出即清除。注意：這是畫面層隱藏，連結仍在公開 JS bundle 中。
+- 物資表網址可用 `VITE_SUPPLY_SHEET_URL` 覆蓋（Drive 權限仍是真正的門）。
+- Supabase `002_team_member_alt_emails.sql`：`team_members.alt_emails` 讓同一人兩個 Google 帳號（李玉雯 yahoo＋gmail）都能登入，但只算一位隊員。
+- 驗證：`npm run build && node scripts/v2.e2e.mjs`；未登入閘門：用 `VITE_USE_MOCK=false` 建置後加 `E2E_LOCKED=1`。
+
 ## 驗收清單（正式上線後在手機上測）
 - [ ] Safari／Chrome 加入主畫面後，顯示短宣 LOGO 並全螢幕啟動
 - [ ] 用不同隊員帳號登入，「資料工具 → 我的資料夾權限」跟 Drive 一致（00 顯示唯讀）

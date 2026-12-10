@@ -1,20 +1,40 @@
 import { useState } from 'react';
-import { Search, Plane, Video, CalendarDays, Music, Drama, ExternalLink, Loader2, Sparkles, WifiOff, MapPin, BookOpenText, Languages, PhoneCall } from 'lucide-react';
+import { Search, Plane, Video, CalendarDays, ExternalLink, Loader2, Sparkles, WifiOff, MapPin, BookOpenText, Languages, PhoneCall } from 'lucide-react';
 import { CONFIG, TRIP, USE_MOCK } from '../lib/config.js';
 import { daysBetween, parseYmd, fmtMD, ymd } from '../lib/dates.js';
 import { nlSearch } from '../lib/data.js';
 import { FOLDER_HINTS } from '../lib/ai.js';
+import { useLocalState } from '../lib/hooks.js';
+import { ITINERARY } from '../lib/v2content.js';
+import Rehearsals from '../components/v2/Rehearsals.jsx';
+import Schedule from '../components/v2/Schedule.jsx';
+import Checklist from '../components/v2/Checklist.jsx';
 
 const FOLDER_LABEL = { ...Object.fromEntries(FOLDER_HINTS.map((h) => [h.key, h.label])), receiptPre: '5-2 行前收據', receiptLocal: '5-3 肯亞當地單據' };
 
 const EXAMPLES = ['昨天肯亞短宣開會資料', '5-2 收據', '大衛與歌利亞劇本', '本週教案'];
 
+const SUBS = [['overview', '總覽'], ['schedule', '營會行程'], ['checklist', '行前清單']];
+
 export default function Home({ ctx }) {
+  const [sub, setSub] = useLocalState('kmh.homeSub', 'overview');
   return (
     <div className="space-y-4">
-      <ModeSwitch ctx={ctx} />
-      {ctx.mode === 'prep' ? <PrepPanel /> : <FieldPanel setTab={ctx.setTab} />}
-      <SmartSearch ctx={ctx} />
+      <div className="flex gap-1 p-1 card" role="tablist" aria-label="首頁分頁">
+        {SUBS.map(([k, l]) => (
+          <button key={k} role="tab" aria-selected={sub === k} onClick={() => setSub(k)} data-testid={`home-${k}`}
+            className={`flex-1 py-2 rounded-xl text-sm font-bold ${sub === k ? 'bg-ink text-bg' : 'text-muted'}`}>{l}</button>
+        ))}
+      </div>
+      {sub === 'schedule' && <Schedule ctx={ctx} />}
+      {sub === 'checklist' && <Checklist ctx={ctx} />}
+      {sub === 'overview' && (
+        <>
+          <ModeSwitch ctx={ctx} />
+          {ctx.mode === 'prep' ? <PrepPanel ctx={ctx} /> : <FieldPanel setTab={ctx.setTab} setSub={setSub} />}
+          <SmartSearch ctx={ctx} />
+        </>
+      )}
     </div>
   );
 }
@@ -31,11 +51,10 @@ function ModeSwitch({ ctx }) {
   );
 }
 
-function PrepPanel() {
+function PrepPanel({ ctx }) {
   const today = new Date();
   const left = daysBetween(today, parseYmd(TRIP.departure));
   const isMonday = today.getDay() === 1;
-  const upcoming = TRIP.rehearsals.filter((r) => r.date >= ymd(today));
   return (
     <>
       <section className="card overflow-hidden">
@@ -49,26 +68,10 @@ function PrepPanel() {
         </div>
       </section>
 
-      {upcoming.length > 0 && (
-        <section className="card p-4">
-          <h2 className="font-black mb-2 flex items-center gap-2"><CalendarDays size={18} />彩排提醒</h2>
-          <ul className="space-y-2">
-            {upcoming.map((r) => {
-              const n = daysBetween(today, parseYmd(r.date));
-              const Icon = r.title.includes('敬拜') ? Music : Drama;
-              return (
-                <li key={r.date} className="flex items-center gap-3">
-                  <Icon size={18} className="text-accent" />
-                  <span className="font-bold">{fmtMD(r.date)} {r.title}</span>
-                  <span className={`ml-auto text-sm font-bold ${n <= 3 ? 'text-warn' : 'text-muted'}`}>{n === 0 ? '今天' : `${n} 天後`}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
+      <Rehearsals member={ctx.member} />
 
-      {CONFIG.meet.length > 0 && (
+      {/* 內部連結：僅隊員驗證後渲染 */}
+      {ctx.member && CONFIG.meet.length > 0 && (
         <section className={`card p-4 ${isMonday ? 'ring-2 ring-accent' : ''}`}>
           <h2 className="font-black mb-2 flex items-center gap-2"><Video size={18} />週一 Google Meet {isMonday && <span className="text-xs bg-accent text-accentInk rounded-full px-2 py-0.5">今天開會</span>}</h2>
           <div className="grid grid-cols-3 gap-2">
@@ -82,14 +85,14 @@ function PrepPanel() {
   );
 }
 
-function FieldPanel({ setTab }) {
+function FieldPanel({ setTab, setSub }) {
   const today = ymd();
   return (
     <>
       <section className="card p-4">
         <h2 className="font-black mb-3 flex items-center gap-2"><MapPin size={18} />肯亞行程 1/16–1/23</h2>
         <ol className="space-y-2">
-          {TRIP.itinerary.filter((d) => d.date >= '2027-01-16').map((d) => {
+          {ITINERARY.filter((d) => d.date >= '2027-01-16').map((d) => {
             const isToday = d.date === today;
             return (
               <li key={d.date} className={`rounded-xl p-3 border ${isToday ? 'border-accent bg-accent/10' : 'border-line'}`}>
@@ -105,7 +108,8 @@ function FieldPanel({ setTab }) {
           })}
         </ol>
       </section>
-      <section className="grid grid-cols-3 gap-2">
+      <section className="grid grid-cols-2 gap-2">
+        <button className="btn-ghost flex-col !py-4 text-sm" onClick={() => setSub('schedule')}><CalendarDays />營會輪站</button>
         <button className="btn-ghost flex-col !py-4 text-sm" onClick={() => setTab('scripts')}><BookOpenText />劇本教案</button>
         <button className="btn-ghost flex-col !py-4 text-sm" onClick={() => setTab('tools')}><Languages />Sema 卡</button>
         <button className="btn-ghost flex-col !py-4 text-sm" onClick={() => setTab('tools')}><PhoneCall />緊急聯絡</button>

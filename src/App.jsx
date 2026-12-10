@@ -13,6 +13,7 @@ import { signIn, signOut, hasValidToken, google } from './lib/google.js';
 import { MOCK_USER } from './lib/mock.js';
 import { autoMode } from './lib/dates.js';
 import { initOfflineSync } from './lib/offlineSyncQueue';
+import { isVerifiedMember } from './lib/member.js';
 
 export default function App() {
   const [tab, setTab] = useLocalState('kmh.tab', 'home');
@@ -24,6 +25,10 @@ export default function App() {
   const expenseQueue = useExpenseQueue();
   const pending = useQueueCount() + expenseQueue.pending; // 舊單據佇列 + Supabase 記帳佇列
   const mode = modePref === 'auto' ? autoMode() : modePref;
+  // 最後一次驗證成功的隊員信箱（離線時沿用；登出清除）
+  const [memberMark, setMemberMark] = useLocalState('kmh.member', '');
+  const member = isVerifiedMember(user, !user && !online ? memberMark : '');
+  useEffect(() => { if (!USE_MOCK && user && isVerifiedMember(user, '')) setMemberMark(user.email || 'member'); }, [user, setMemberMark]);
 
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   // Supabase 記帳離線佇列：online／切回前景自動同步（未設定 Supabase 時不做事）
@@ -44,8 +49,8 @@ export default function App() {
     try { await signIn(); setUser(await google.userinfo()); }
     catch (e) { setAuthMsg(e.message); }
   }, []);
-  const logout = () => { signOut(); setUser(null); };
-  const ctx = { user, login, mode, modePref, setModePref, theme, setTheme, online, setTab, pending };
+  const logout = () => { signOut(); setUser(null); setMemberMark(''); };
+  const ctx = { user, member, login, mode, modePref, setModePref, theme, setTheme, online, setTab, pending };
 
   return (
     <div className="min-h-dvh flex flex-col">
