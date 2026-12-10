@@ -53,7 +53,7 @@ try {
       const card = page.getByTestId('rehearsals');
       await card.waitFor();
       const t = await card.innerText();
-      for (const s of ['18:30–20:30', '14:00–18:00', '巴拿巴學院課堂試演', '藍牙喇叭']) assert.ok(t.includes(s), `缺 ${s}`);
+      for (const s of ['19:00', '敬拜練團', '場地待確認', '14:00–18:00', '巴拿巴學院課堂試演', '藍牙喇叭']) assert.ok(t.includes(s), `缺 ${s}`);
       assert.match(await page.getByTestId('nav-google').getAttribute('href'), /google\.com\/maps\/search\/\?api=1&query=/);
       assert.match(await page.getByTestId('nav-apple').getAttribute('href'), /^https:\/\/maps\.apple\.com\/\?q=/);
       await page.getByTestId('copy-address').click();
@@ -68,10 +68,15 @@ try {
     await page.getByTestId('sub-worship').click();
     const box = page.getByTestId('worship-links');
     await box.waitFor();
-    assert.match(await page.getByTestId('playlist-maasai').getAttribute('href'), /list=QPWc0AotFx9d8D0jnhWGCm1FhCshJOyKnxh$/);
-    assert.match(await page.getByTestId('playlist-sunday').getAttribute('href'), /list=QPdJBGx0V6JSLcGARKMcarFFaWDKaW8tuCe$/);
+    const maasai = page.getByTestId('songs-maasai').locator('a');
+    assert.equal(await maasai.count(), 1, '帶動唱只要一首');
+    assert.equal(await maasai.first().getAttribute('href'), 'https://youtu.be/j6lrgIITgIk');
+    const sunday = page.getByTestId('songs-sunday');
+    const hrefs = await sunday.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    assert.deepEqual(hrefs, ['https://youtu.be/W2RFCVru338', 'https://youtu.be/W2RFCVru338?t=195', 'https://youtu.be/MEHMGqHh9ZY', 'https://youtu.be/wEyGaadFADU', 'https://youtu.be/fUijjKO3lYU', 'https://youtu.be/0Q444bzsehU']);
     const t = await box.innerText();
-    for (const s of ['Hakuna Mungu Kama Wewe', 'One Way', '泥土的禱告', '恩典的記號', '加拉太書 5:22–24']) assert.ok(t.includes(s), `缺 ${s}`);
+    for (const s of ['內羅畢靈糧堂', '更深呼求', '3:15', '能不能／一生愛你', '奉獻歌：恩典之路', '加拉太書 5:22–24']) assert.ok(t.includes(s), `缺 ${s}`);
+    for (const s of ['Hakuna Mungu', '泥土的禱告', '恩典的記號']) assert.ok(!t.includes(s), `舊歌單應移除 ${s}`);
     assert.equal(await page.getByTestId('worship-offline').count(), 0);
     await shot(page, '02-worship');
   });
