@@ -7,6 +7,7 @@ import { fileToBlocks, MIME } from './fileparse.js';
 import { listReadables, listWorship } from './data.js';
 import { MOCK_SCRIPTS, MOCK_WORSHIP, MOCK_EMERGENCY } from './mock.js';
 import { toSheetDate } from './dates.js';
+import { CATEGORIES as FUND_CATEGORIES } from './fund.js';
 
 const DOC = 'application/vnd.google-apps.document';
 const sizeOf = (o) => (o.blob ? o.blob.size : new Blob([JSON.stringify(o.blocks || o.text || '')]).size);
@@ -88,7 +89,7 @@ export function receiptFileName(r) {
 /**
  * 依目標試算表組出要寫入的儲存格（只寫手動欄位，跳過公式欄）
  * - 收支登記表：A 編號、J 台幣金額為 ARRAYFORMULA，不可寫入，否則會擋住陣列展開（#REF!）
- * - 公積金表：G 累計結餘為逐列公式，寫入同格式公式
+ * - 公積金表：G 累計結餘為已預填的逐列公式，嚴禁寫入；分類需在下拉清單內，否則歸「其他雜項」
  * 回傳 { sheet: 'expense'|'fund', cells(row) => [{range, values}] }
  */
 export function buildSheetRow(r, link) {
@@ -98,10 +99,9 @@ export function buildSheetRow(r, link) {
     // 日期｜收支類型｜分類｜項目摘要｜收入｜支出｜累計結餘｜經手人/末五碼｜憑證連結｜對帳狀態（資料自第 7 列起）
     const summary = r.currency === 'TWD' ? r.item : `${r.item}（${r.currency} ${r.amount} @${r.rate}）`;
     return {
-      keyCol: `${tab}!A7:A`, startRow: 7,
+      keyCol: `${tab}!A7:A198`, startRow: 7,
       cells: (n) => [
-        { range: `${tab}!A${n}:F${n}`, values: [[toSheetDate(r.date), '支出', r.category || '材料採購', summary, '', twd]] },
-        { range: `${tab}!G${n}`, values: [[`=IF(AND(E${n}="",F${n}=""),"",SUM($E$7:E${n})-SUM($F$7:F${n}))`]] },
+        { range: `${tab}!A${n}:F${n}`, values: [[toSheetDate(r.date), '支出', FUND_CATEGORIES.includes(r.category) ? r.category : '其他雜項', summary, '', twd]] },
         { range: `${tab}!H${n}:J${n}`, values: [[r.handler, link, '待核對']] },
       ],
     };

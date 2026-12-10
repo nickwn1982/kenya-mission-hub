@@ -97,20 +97,74 @@ try {
     await page.screenshot({ path: 'screenshots/07-tools.png', fullPage: true });
   });
 
-  await step('分帳結算：每人淨額、複製文字、核准／駁回', async () => {
+  await step('分帳結算（公積金收支表）：KPI、繳費追蹤、明細篩選、新增收支、G2 與核對狀態', async () => {
+    const consoleErrs = [];
+    const onConsole = (m) => { if (m.type() === 'error') consoleErrs.push(m.text()); };
+    page.on('console', onConsole);
     await page.getByTestId('nav-settle').click();
-    await page.getByTestId('settlement-members').waitFor();
-    assert.equal(await page.getByTestId('settlement-row').count(), 6, '應列出 6 位團員');
-    assert.match(await page.getByTestId('settlement-me').innerText(), /應退/);
-    assert.equal(await page.getByTestId('pending-item').count(), 2);
-    await page.getByTestId('pending-approve').first().click();
-    await page.waitForFunction(() => document.querySelectorAll('[data-testid=pending-item]').length === 1);
-    await page.getByTestId('pending-reject').first().click();
-    assert.ok(await page.getByRole('button', { name: '確定駁回' }).isDisabled(), '未填原因不能駁回');
-    await page.getByPlaceholder('駁回原因（必填）').fill('缺收據');
-    await page.getByRole('button', { name: '確定駁回' }).click();
-    await page.getByText('目前沒有待核銷的帳').waitFor();
+    await page.getByTestId('fund-kpi').waitFor();
+    for (const k of ['income', 'expense', 'balance', 'richart', 'diff']) await page.getByTestId(`kpi-${k}`).waitFor();
+    assert.equal(await page.getByTestId('payment-row').count(), 6, '應列出 6 位隊員');
+    assert.match(await page.getByTestId('fund-perm').innerText(), /可編輯/);
+    const total = await page.getByTestId('ledger-row').count();
+    assert.ok(total >= 8, `收支明細應有資料：${total}`);
+    await page.getByTestId('ledger-type-支出').click();
+    assert.equal(await page.getByTestId('ledger-row').count(), 1, '篩選支出');
+    await page.getByTestId('ledger-type-全部').click();
+    await page.getByTestId('ledger-status').selectOption('待核對');
+    assert.equal(await page.getByTestId('ledger-row').count(), 2, '篩選待核對');
+    await page.getByTestId('ledger-status').selectOption('');
     await page.screenshot({ path: 'screenshots/09-settlement.png', fullPage: true });
+
+    // 新增一筆支出：未選分類擋下 → 兩段式確認 → 寫入第一個空白列
+    await page.getByTestId('entry-open').click();
+    await page.getByTestId('entry-summary').fill('機票訂金');
+    await page.getByTestId('entry-amount').fill('1000');
+    await page.getByTestId('entry-review').click();
+    await page.getByTestId('entry-msg').filter({ hasText: '請選擇分類' }).waitFor();
+    await page.getByTestId('entry-category').selectOption('機票交通');
+    await page.getByTestId('entry-review').click();
+    await page.getByTestId('entry-confirm').waitFor();
+    await page.screenshot({ path: 'screenshots/09b-settlement-entry.png', fullPage: true });
+    await page.getByTestId('entry-submit').click();
+    await page.getByTestId('fund-toast').filter({ hasText: '第 15 列' }).waitFor();
+    assert.equal(await page.getByTestId('ledger-row').count(), total + 1);
+    assert.match(await page.getByTestId('ledger-row').first().innerText(), /機票訂金[\s\S]*-NT\$1,000[\s\S]*結餘 NT\$2,280/);
+    assert.match(await page.getByTestId('kpi-balance').innerText(), /NT\$2,280/);
+    assert.match(await page.getByTestId('per-person-each').innerText(), /NT\$380/);
+
+    // 更新 Richart 實際餘額 → 對帳差額歸零
+    await page.getByTestId('richart-edit').click();
+    await page.locator('#richart-input').fill('2280');
+    await page.getByTestId('richart-save').click();
+    await page.getByTestId('kpi-diff').filter({ hasText: '已對平' }).waitFor();
+
+    // 隊員核對狀態
+    await page.getByTestId('payment-row').nth(5).locator('button').first().click();
+    await page.getByTestId('payment-status-select').selectOption('已核對');
+    await page.getByTestId('payment-save').click();
+    await page.getByTestId('fund-toast').filter({ hasText: '羅紫琳' }).waitFor();
+    assert.equal(await page.getByTestId('payment-status').nth(5).innerText(), '已核對');
+
+    // 唯讀帳號：不顯示任何寫入入口
+    await page.evaluate(() => localStorage.setItem('kmh.fund.mockReadonly', '1'));
+    await page.reload();
+    await page.getByTestId('fund-kpi').waitFor();
+    assert.match(await page.getByTestId('fund-perm').innerText(), /唯讀/);
+    assert.equal(await page.getByTestId('entry-open').count(), 0);
+    assert.equal(await page.getByTestId('richart-edit').count(), 0);
+    await page.getByTestId('payment-row').first().locator('button').first().click();
+    assert.equal(await page.getByTestId('payment-form').count(), 0);
+    await page.evaluate(() => localStorage.removeItem('kmh.fund.mockReadonly'));
+    for (const t of ['sun', 'oled']) {
+      await page.evaluate((x) => { document.documentElement.dataset.theme = x; }, t);
+      await page.screenshot({ path: `screenshots/09-settlement-${t}.png` });
+    }
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'warm'; });
+    // 390 寬不可出現水平捲動
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), '手機版不應水平溢出');
+    page.off('console', onConsole);
+    assert.deepEqual(consoleErrs, [], 'console 不應有錯誤');
   });
 
   await step('單據快拍：電子發票 QR 自動辨識＋經手人對應登入者＋送出', async () => {
@@ -181,6 +235,16 @@ try {
     await desk.goto(BASE);
     await desk.getByTestId('countdown').waitFor();
     await desk.screenshot({ path: 'screenshots/11-desktop-home.png', fullPage: true });
+  });
+  await step('桌面尺寸：分帳結算', async () => {
+    const errs = [];
+    desk.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+    desk.on('pageerror', (e) => errs.push(e.message));
+    await desk.getByTestId('nav-settle').click();
+    await desk.getByTestId('fund-kpi').waitFor();
+    assert.equal(await desk.getByTestId('payment-row').count(), 6);
+    await desk.screenshot({ path: 'screenshots/12-desktop-settlement.png', fullPage: true });
+    assert.deepEqual(errs, []);
   });
 } finally {
   await browser.close();

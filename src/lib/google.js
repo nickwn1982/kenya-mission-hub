@@ -151,6 +151,13 @@ export const google = {
     const r = await gfetch(`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${encodeURIComponent(range)}`);
     return (await r.json()).values || [];
   },
+  /** 一次讀多個範圍；opts 例：{ valueRenderOption: 'UNFORMATTED_VALUE', dateTimeRenderOption: 'FORMATTED_STRING' } */
+  async sheetBatchGet(sheetId, ranges, opts = {}) {
+    const p = new URLSearchParams(opts);
+    ranges.forEach((r) => p.append('ranges', r));
+    const r = await gfetch(`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values:batchGet?${p}`);
+    return ((await r.json()).valueRanges || []).map((v) => v.values || []);
+  },
   /** 第一個空白列（以某欄判斷，例如 '收支明細!B2:B'，startRow 為該範圍起始列號） */
   async firstEmptyRow(sheetId, colRange, startRow) {
     const vals = await this.sheetValues(sheetId, colRange);
