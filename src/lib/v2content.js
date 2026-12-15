@@ -139,6 +139,7 @@ export const CHECKLIST = [
       { id: 'health-shade', text: '車用遮陽簾' },
       { id: 'health-swim', text: '泳衣（馬賽豪華露營區）' },
       { id: 'health-bag', text: '個人衣物限 1 件（車內空間吃緊）' },
+      { id: 'health-plug', text: '英規（G 型）轉接頭，建議帶 2 個', sub: '肯亞 230V・50Hz，台灣插頭不能直接用（博涵牧師提醒）', plug: true },
     ],
   },
   {
