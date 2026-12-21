@@ -52,7 +52,7 @@ function VenueNav() {
       <div>
         <div className="font-black">{VENUE.name}</div>
         <div className="text-sm" data-testid="venue-address">{VENUE.address}</div>
-        <div className="text-xs text-muted">12/20 戲劇彩排地點</div>
+        <div className="text-xs text-muted">最新排練地點</div>
       </div>
       <div className="grid grid-cols-3 gap-2">
         <a href={VENUE.google} target="_blank" rel="noopener noreferrer" className="btn-primary !px-2 !py-2.5 text-sm" data-testid="nav-google"><Navigation size={16} />Google</a>

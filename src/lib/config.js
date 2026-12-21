@@ -30,11 +30,8 @@ export const CONFIG = {
   },
   // 格式：姓名 或 姓名|Gmail（逗號分隔），有 Gmail 時以登入帳號對應經手人
   team: list(env.VITE_TEAM_LIST || env.VITE_TEAM_MEMBERS).map((t) => { const [name, email = ''] = t.split('|').map((x) => x.trim()); return { name, email: email.toLowerCase() }; }),
-  meet: [
-    { name: '主會議室', url: env.VITE_MEET_MAIN },
-    { name: 'RPG 1', url: env.VITE_MEET_RPG1 },
-    { name: 'RPG 2', url: env.VITE_MEET_RPG2 },
-  ].filter((m) => m.url),
+  // 12/16 決議不再線上開會：主會議與 RPG Meet 連結皆不保留
+  meet: [],
   rates: { TWD: 1, KES: Number(env.VITE_RATE_KES || 0.25), USD: Number(env.VITE_RATE_USD || 32) },
 };
 
@@ -43,8 +40,10 @@ export const TRIP = {
   departure: '2027-01-15',
   returnDate: '2027-01-23',
   rehearsals: [
-    { date: '2026-12-18', title: '敬拜彩排' },
-    { date: '2026-12-20', title: '戲劇彩排' },
+    { date: '2026-12-27', title: '實體練習' },
+    { date: '2027-01-05', title: '實體練習' },
+    { date: '2027-01-06', title: '課前演練' },
+    { date: '2027-01-10', title: '出發前實體演練' },
   ],
   itinerary: [
     { date: '2027-01-15', title: '台灣出發', note: '機場集合（時間依機票）' },

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Search, Plane, Video, CalendarDays, ExternalLink, Loader2, Sparkles, WifiOff, MapPin, BookOpenText, Languages, PhoneCall } from 'lucide-react';
+import { Search, Plane, CalendarDays, ExternalLink, Loader2, Sparkles, WifiOff, MapPin, BookOpenText, Languages, PhoneCall } from 'lucide-react';
 import { CONFIG, TRIP, USE_MOCK } from '../lib/config.js';
 import { daysBetween, parseYmd, fmtMD, ymd } from '../lib/dates.js';
 import { nlSearch } from '../lib/data.js';
@@ -54,7 +54,6 @@ function ModeSwitch({ ctx }) {
 function PrepPanel({ ctx }) {
   const today = new Date();
   const left = daysBetween(today, parseYmd(TRIP.departure));
-  const isMonday = today.getDay() === 1;
   return (
     <>
       <section className="card overflow-hidden">
@@ -70,17 +69,6 @@ function PrepPanel({ ctx }) {
 
       <Rehearsals member={ctx.member} />
 
-      {/* 內部連結：僅隊員驗證後渲染 */}
-      {ctx.member && CONFIG.meet.length > 0 && (
-        <section className={`card p-4 ${isMonday ? 'ring-2 ring-accent' : ''}`}>
-          <h2 className="font-black mb-2 flex items-center gap-2"><Video size={18} />週一 Google Meet {isMonday && <span className="text-xs bg-accent text-accentInk rounded-full px-2 py-0.5">今天開會</span>}</h2>
-          <div className="grid grid-cols-3 gap-2">
-            {CONFIG.meet.map((m) => (
-              <a key={m.name} href={m.url} target="_blank" rel="noopener noreferrer" className="btn-ghost !px-2 text-sm">{m.name}</a>
-            ))}
-          </div>
-        </section>
-      )}
     </>
   );
 }

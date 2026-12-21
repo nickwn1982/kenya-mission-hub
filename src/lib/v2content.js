@@ -30,18 +30,20 @@ export const WORSHIP_SETS = [
   },
 ];
 
-// ---------- 行前排練（木柵基督徒聚會） ----------
+// ---------- 行前排練（台北基督之家・幸福里） ----------
 export const VENUE = {
-  name: '木柵基督徒聚會',
-  address: '臺北市文山區木柵路二段57號B1',
-  google: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('台北市文山區木柵路二段57號B1 木柵基督徒聚會'),
-  apple: 'https://maps.apple.com/?q=' + encodeURIComponent('台北市文山區木柵路二段57號B1'),
+  name: '台北基督之家・幸福里',
+  address: '100 臺北市中正區幸福里青島東路51號',
+  google: 'https://maps.app.goo.gl/SAtXJRR7y7AUA5BK8',
+  apple: 'https://maps.apple.com/?q=' + encodeURIComponent('台北市中正區青島東路51號 台北基督之家'),
 };
 
+// 12/16 會議決議：不再線上開會，改每週實體實作／彩排；各負責人先備妥材料道具
 export const REHEARSALS = [
-  { date: '2026-12-18', time: '19:00', title: '敬拜練團', note: '場地待確認（各教會或付費練團室）', venue: false },
-  { date: '2026-12-20', time: '14:00–18:00', title: '戲劇彩排', venue: true },
-  { date: '2027-01-06', time: '', title: '巴拿巴學院課堂試演', note: '比照戶外：用充電藍牙喇叭', venue: false },
+  { date: '2026-12-27', time: '15:00', title: '實體練習', venue: true },
+  { date: '2027-01-05', time: '19:00', title: '實體練習', venue: true },
+  { date: '2027-01-06', time: '課前', title: '提早到教室演練', note: '集合時間待確認；比照戶外：用充電藍牙喇叭', venue: false },
+  { date: '2027-01-10', time: '15:00', title: '出發前實體演練', venue: true },
 ];
 
 // ---------- 9 日總行程 ----------
@@ -58,7 +60,7 @@ export const ITINERARY = [
 ];
 
 // ---------- 馬賽 3 天品格營 ----------
-export const CAMP_FRAME = ['零電力', '4 色小隊', '2 主控（小蜜蜂＋哨子）＋4 隊輔', '上下午各 2.5 小時'];
+export const CAMP_FRAME = ['零電力', '5 色小隊（紅黃藍綠紫）', '每日 100–130 人・每隊 20–26 人（帶隊待確認）', '上下午各 2.5 小時'];
 
 // 篩選用短名（對應 CONFIG.team 的全名：包含即可）
 export const CAMP_PEOPLE = ['國政', '玲芝', '玉雯', '紫琳', '乃一', '雨儂', '博涵'];
@@ -69,9 +71,9 @@ const BALL = [
   ['合力運球', 'Love your neighbor'],
 ];
 const DRAMA = [
-  { title: '約拿與大魚', detail: '0.75x 英文音檔 7 分鐘＋前後互動，共 30 分鐘' },
-  { title: '大衛與歌利亞', detail: '' },
-  { title: '好撒瑪利亞人', detail: '備選：餵飽五千人' },
+  { title: '約拿與大魚', detail: '正常速度音檔（錄音已放慢）＋前後互動，共 30 分鐘；雨儂導演、玲芝大魚造型' },
+  { title: '大衛與歌利亞', detail: '導演及彩排時間待確認' },
+  { title: '好撒瑪利亞人', detail: '玉雯負責，彩排時間待確認' },
 ];
 
 export const CAMP_DAYS = [0, 1, 2].map((i) => ({
@@ -81,23 +83,25 @@ export const CAMP_DAYS = [0, 1, 2].map((i) => ({
     {
       key: 'am', label: '上午',
       tasks: [
-        { text: '破冰帶動唱', who: [] },
+        { text: '破冰帶動唱〈One Way〉（雨儂簡化動作帶領）', who: ['雨儂'] },
         { text: `球類站：${BALL[i][0]}（${BALL[i][1]}）`, who: ['國政'] },
-        { text: '競賽大地遊戲站', who: ['玲芝'] },
-        { text: '手作站', who: ['玉雯', '紫琳'] },
+        { text: '團隊合作／團康遊戲站', who: ['玲芝'] },
+        { text: '猜拳貪食蛇／橡皮筋跳繩', who: ['紫琳'] },
+        { text: 'Tower 高塔遊戲', who: ['玉雯'] },
+        { text: '手作站：十字架吊飾（約 20 分鐘）', who: ['玉雯'] },
       ],
-      note: '4 小隊分組同時輪站',
+      note: '5 小隊分組輪站（帶隊人員及識別方式待確認）',
     },
     {
       key: 'noon', label: '中午',
-      tasks: [{ text: '發放 100 份點心（麵包／切半香蕉）', who: [] }],
+      tasks: [{ text: '發放點心（麵包／切半香蕉；份數依每日 100–130 人上限待確認）', who: [] }],
       alert: '隊員用餐請避開孩子（大樹下或車上）',
     },
     {
       key: 'pm', label: '下午',
       tasks: [
         { text: `樹蔭下聖經默劇：${DRAMA[i].title}${DRAMA[i].detail ? `（${DRAMA[i].detail}）` : ''}`, who: [] },
-        { text: '貝氏刷牙法衛教＋發放牙刷／鉛筆／橡皮擦／貼紙', who: ['乃一'] },
+        { text: '口腔衛生（刷牙）＋洗手衛教，發放牙刷／鉛筆／橡皮擦／貼紙', who: ['乃一'] },
       ],
     },
     {

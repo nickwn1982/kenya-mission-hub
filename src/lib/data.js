@@ -90,9 +90,24 @@ export async function loadDoc(id, title, mimeType = DOC) {
 }
 
 /** 敬拜詩歌清單：Docs（歌詞/和弦）、PDF、圖片 */
+// 敬拜譜面只列正式使用版本：備份區（99_／備份／備用）資料夾不列入、不進離線包
+async function worshipFolderIds() {
+  const root = CONFIG.folders.worship;
+  if (!root) return [];
+  const ids = [root];
+  let frontier = [root];
+  for (let d = 0; d < 3 && frontier.length; d++) {
+    const chunk = frontier.slice(0, 40).map((id) => `'${id}' in parents`).join(' or ');
+    const subs = await google.list(`(${chunk}) and mimeType='application/vnd.google-apps.folder'`, { pageSize: 200 });
+    frontier = subs.filter((f) => !/^(99_|.*備份|.*備用)/.test(f.name)).map((f) => f.id);
+    ids.push(...frontier);
+  }
+  return ids;
+}
+
 export async function listWorship() {
   if (USE_MOCK) { await sleep(100); return MOCK_WORSHIP.map((w) => ({ id: w.id, name: w.title, mimeType: DOC })); }
-  const ids = await foldersFor('worship');
+  const ids = await worshipFolderIds().catch(() => foldersFor('worship'));
   if (!ids.length) return [];
   return google.list(`(${ids.slice(0, 60).map((id) => `'${id}' in parents`).join(' or ')}) and (mimeType='${DOC}' or mimeType='application/pdf' or mimeType contains 'image/')`, { pageSize: 200, orderBy: 'name' });
 }
