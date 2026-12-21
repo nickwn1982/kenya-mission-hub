@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { DownloadCloud, Loader2, Trash2, FolderLock, FolderOpen, Languages, PhoneCall, Settings, HardDrive, CheckCircle2, ExternalLink, Volume2, Map as MapIcon } from 'lucide-react';
 import ThemeSwitch from '../components/ThemeSwitch.jsx';
+import AppGuide from '../components/AppGuide.jsx';
 import { syncOfflinePack, packMeta, packItems, clearPack } from '../lib/offline.js';
 import { folderOverview } from '../lib/data.js';
 import { onDbChange } from '../lib/db.js';
@@ -12,6 +13,7 @@ import { USE_MOCK, CONFIG, OFFLINE_LIMIT_BYTES } from '../lib/config.js';
 export default function Tools({ ctx, logout }) {
   return (
     <div className="space-y-4">
+      <AppGuide />
       <OfflinePack ctx={ctx} />
       <Emergency />
       <MinistryTools />
@@ -51,7 +53,7 @@ function OfflinePack({ ctx }) {
       {meta ? (
         <div className="text-sm space-y-1" data-testid="pack-meta">
           <div className="flex items-center gap-1 text-green-700 font-bold"><CheckCircle2 size={16} />已同步 {meta.count} 項・{fmtBytes(meta.bytes)} / {fmtBytes(OFFLINE_LIMIT_BYTES)}</div>
-          <div className="text-muted">{new Date(meta.syncedAt).toLocaleString('zh-TW')}・{Object.entries(counts).map(([k, v]) => `${labels[k] || k} ${v}`).join('、')}・Sema 卡內建</div>
+          <div className="text-muted">{new Date(meta.syncedAt).toLocaleString('zh-TW')}・{Object.entries(counts).map(([k, v]) => `${labels[k] || k} ${v}`).join('、')}・Sema 卡內建{meta.audioLangs?.length ? `・約拿音檔 ${meta.audioLangs.length}/3` : ''}</div>
         </div>
       ) : <p className="text-sm text-muted">尚未同步。出發前（1/17 前）請在有網路時同步一次，並開飛航模式測試。</p>}
       {est && <p className="text-xs text-muted">裝置可用儲存空間：{fmtBytes(est.quota - est.usage)}</p>}
@@ -63,7 +65,7 @@ function OfflinePack({ ctx }) {
       </div>
       {prog && <p className="text-xs text-muted truncate">正在下載：{prog.t}</p>}
       {err && <p className="text-sm text-warn">{err}</p>}
-      <p className="text-xs text-muted">包含：教案、3 齣聖經劇本、敬拜譜面、緊急聯絡、Sema 三語卡；不含影片，總量上限 50MB（避免 iOS 自動清除）。</p>
+      <p className="text-xs text-muted">包含：教案、3 齣聖經劇本、敬拜譜面、緊急聯絡、Sema 三語卡，並一併下載《約拿與大魚》中／英／史瓦希里語音檔（約 19MB，另存裝置）；不含影片，離線包總量上限 50MB（避免 iOS 自動清除）。</p>
     </section>
   );
 }

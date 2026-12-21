@@ -1,6 +1,6 @@
 import { openDB } from 'idb';
 
-const dbp = openDB('kenya-hub', 2, {
+const dbp = openDB('kenya-hub', 3, {
   upgrade(db, oldVersion) {
     if (oldVersion < 1) {
       db.createObjectStore('pack', { keyPath: 'id' });   // 離線包內容
@@ -11,6 +11,10 @@ const dbp = openDB('kenya-hub', 2, {
       // Supabase 記帳離線佇列（Drive → create_expense_with_splits）；既有資料不受影響
       const s = db.createObjectStore('expenseQueue', { keyPath: 'client_tx_id' });
       s.createIndex('status', 'status');
+    }
+    if (oldVersion < 3) {
+      // 約拿三語旁白音檔（keyPath: lang = zh/en/sw），下載後離線播放；既有資料不受影響
+      db.createObjectStore('audio', { keyPath: 'lang' });
     }
   },
 });

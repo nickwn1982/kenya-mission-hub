@@ -8,6 +8,7 @@ import { listReadables, listWorship } from './data.js';
 import { MOCK_SCRIPTS, MOCK_WORSHIP, MOCK_EMERGENCY } from './mock.js';
 import { toSheetDate } from './dates.js';
 import { CATEGORIES as FUND_CATEGORIES } from './fund.js';
+import { downloadAllJonahAudio } from './jonahAudio.js';
 
 const DOC = 'application/vnd.google-apps.document';
 const sizeOf = (o) => (o.blob ? o.blob.size : new Blob([JSON.stringify(o.blocks || o.text || '')]).size);
@@ -65,7 +66,13 @@ export async function syncOfflinePack(onProgress = () => {}) {
   await db.clear('pack');
   const syncedAt = new Date().toISOString();
   for (const it of items) await db.put('pack', { ...it, syncedAt, bytes: sizeOf(it) });
-  await db.put('kv', { syncedAt, count: items.length, bytes: items.reduce((a, b) => a + sizeOf(b), 0) }, 'packMeta');
+  // 約拿三語音檔一併下載到裝置（存 audio store，不計入離線包 50MB 上限；失敗不影響離線包）
+  let audioLangs = [];
+  if (!USE_MOCK) {
+    onProgress(items.length, items.length, '約拿與大魚三語音檔');
+    audioLangs = await downloadAllJonahAudio((label) => onProgress(items.length, items.length, `約拿音檔・${label}`)).catch(() => []);
+  }
+  await db.put('kv', { syncedAt, count: items.length, bytes: items.reduce((a, b) => a + sizeOf(b), 0), audioLangs }, 'packMeta');
   emitDbChange();
   return db.get('kv', 'packMeta');
 }

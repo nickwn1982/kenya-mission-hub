@@ -133,6 +133,23 @@ export const google = {
   async download(id) {
     return (await gfetch(`${DRIVE}/files/${id}?alt=media&supportsAllDrives=true`)).blob();
   },
+  /** 同 download，但回報進度（onProgress: 0~1；伺服器沒給總量時傳 null） */
+  async downloadWithProgress(id, onProgress = () => {}) {
+    const res = await gfetch(`${DRIVE}/files/${id}?alt=media&supportsAllDrives=true`);
+    const total = Number(res.headers.get('content-length') || 0);
+    if (!res.body?.getReader) return res.blob();
+    const reader = res.body.getReader();
+    const chunks = [];
+    let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      got += value.length;
+      onProgress(total ? Math.min(1, got / total) : null);
+    }
+    return new Blob(chunks, { type: res.headers.get('content-type') || 'application/octet-stream' });
+  },
   /** extraMeta 例如 { appProperties: { client_tx_id } }，供斷線重試時找回已上傳的檔案 */
   async upload(blob, name, parentId, extraMeta = {}) {
     const meta = { name, parents: [parentId], mimeType: blob.type || 'image/jpeg', ...extraMeta };
