@@ -35,7 +35,7 @@ export default function JonahPlayer({ ctx }) {
   useEffect(() => {
     if (USE_MOCK || !ctx.online || !ctx.user) return;
     let alive = true;
-    findJonahAudio().then((r) => alive && setRemote(r)).catch(() => alive && setRemote({}));
+    findJonahAudio().then((r) => alive && setRemote(r)).catch((e) => { if (alive) { setRemote({}); if (ctx.user) setErr(e.message); } });
     return () => { alive = false; };
   }, [ctx.online, ctx.user]);
 

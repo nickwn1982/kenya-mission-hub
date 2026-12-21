@@ -45,13 +45,18 @@ export async function signIn({ prompt = '' } = {}) {
       scope: SCOPES,
       callback: (resp) => {
         if (resp.error) return reject(new Error(resp.error_description || resp.error));
+        if (resp.scope && !resp.scope.includes('auth/drive')) {
+          localStorage.setItem('kmh.needConsent', '1');
+          return reject(new Error('Google 授權未勾選 Drive 權限，請重新登入並在授權畫面勾選全部權限'));
+        }
+        localStorage.removeItem('kmh.needConsent');
         token = { access: resp.access_token, expiresAt: Date.now() + (resp.expires_in - 30) * 1000 };
         localStorage.setItem(TOKEN_KEY, JSON.stringify(token));
         resolve(token);
       },
       error_callback: (e) => reject(new Error(e?.message || '登入已取消')),
     });
-    tokenClient.requestAccessToken({ prompt });
+    tokenClient.requestAccessToken({ prompt: prompt || (localStorage.getItem('kmh.needConsent') ? 'consent' : '') });
   });
 }
 
@@ -73,6 +78,11 @@ async function gfetch(url, opts = {}) {
   if (!res.ok) {
     let msg = `${res.status}`;
     try { const j = await res.json(); msg = j.error?.message || msg; } catch { /* ignore */ }
+    if (/insufficient authentication scopes/i.test(msg)) {
+      localStorage.setItem('kmh.needConsent', '1');
+      signOut();
+      throw new AuthError('Google 授權未勾選 Drive 權限：請重新登入，授權畫面出現時勾選全部權限（存取 Google Drive 與試算表）');
+    }
     throw new Error(`Google API 錯誤：${msg}`);
   }
   return res;

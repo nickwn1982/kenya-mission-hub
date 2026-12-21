@@ -2,7 +2,7 @@
 // 音檔本體不進程式碼 repo，放在隊上共用 Drive（1-4_戲劇素材／約拿與大魚Jonah_and_the_Fish），
 // 權限跟 Drive 一致；下載後存在裝置本機，馬賽營會無電無網也能播。
 import { USE_MOCK, CONFIG } from './config.js';
-import { google } from './google.js';
+import { google, AuthError } from './google.js';
 import { db, emitDbChange } from './db.js';
 import { JONAH_LANGS, classifyJonahAudio } from './jonahAudioMeta.js';
 
@@ -39,14 +39,14 @@ export async function findJonahAudio() {
     const files = await google.list(
       `(${ids.slice(0, 60).map((id) => `'${id}' in parents`).join(' or ')}) and ${AUDIO_MIME_Q} and (name contains '約拿' or name contains 'Jonah')`,
       { pageSize: 100 },
-    ).catch(() => []);
+    ).catch((e) => { if (e instanceof AuthError) throw e; return []; });
     found = pick(files);
   }
   if (Object.keys(found).length < JONAH_LANGS.length) {
     const files = await google.list(
       `${AUDIO_MIME_Q} and (name contains '約拿與大魚_中文' or name contains '約拿與大魚_English' or name contains '約拿與大魚_Kiswahili')`,
       { pageSize: 50 },
-    ).catch(() => []);
+    ).catch((e) => { if (e instanceof AuthError) throw e; return []; });
     found = { ...pick(files), ...found };
   }
   return found;
