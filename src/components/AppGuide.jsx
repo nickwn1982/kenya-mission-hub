@@ -5,7 +5,7 @@ const CHAPTERS = [
   {
     title: '1・第一次使用：開啟、安裝、登入',
     steps: [
-      '用手機瀏覽器開啟 APP 連結：https://kenya-vbs-2027.netlify.app',
+      '用手機瀏覽器開啟 APP 連結：https://kenya-vbs-2027.pages.dev（主站；備援站 https://kenya-vbs-2027.netlify.app，主站打不開時再用）',
       '加入主畫面（之後像一般 APP 一樣點圖示開啟）：iPhone 用 Safari → 下方「分享」→「加入主畫面」；Android 用 Chrome → 右上選單 →「安裝應用程式／加入主畫面」。',
       '點右上角「登入」，用隊上共用資料夾有權限的那個 Google 帳號登入。劇本、教案、單據上傳都用你自己的帳號權限，跟 Google Drive 完全一致。',
       '登入約 1 小時後會過期（Google 規定），看到「登入已過期」再點一次登入即可，已下載的離線內容不受影響。',

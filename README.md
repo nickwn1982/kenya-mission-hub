@@ -63,7 +63,7 @@ npx wrangler deploy                         # 取得 https://kenya-mission-ai-pr
 把 Worker 網址填進 `VITE_AI_PROXY_URL`。不設定也能用：搜尋會改用本機規則解析，單據改成手動填寫。
 
 ### 3. GitHub Pages（已停用，2026-12 起改用 Netlify）
-> 正式網址為 https://kenya-vbs-2027.netlify.app。`.github/workflows/deploy.yml` 已刪除，以下僅留作紀錄。
+> 正式網址為 https://kenya-vbs-2027.pages.dev（Cloudflare Pages 主站，2026-12-21 起）；https://kenya-vbs-2027.netlify.app 為備援站，已關閉自動部署。`.github/workflows/deploy.yml` 已刪除，以下僅留作紀錄。
 
 ```bash
 gh auth login
