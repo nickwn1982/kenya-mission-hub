@@ -19,6 +19,7 @@ export async function syncOfflinePack(onProgress = () => {}) {
   try { await navigator.storage?.persist?.(); } catch { /* iOS 可能不支援 */ }
 
   const items = [];
+  const skipped = [];
   if (USE_MOCK) {
     Object.entries(MOCK_SCRIPTS).forEach(([id, s]) => items.push({ id, kind: id.startsWith('l') ? 'lesson' : 'script', title: s.title, blocks: s.blocks }));
     MOCK_WORSHIP.forEach((w) => items.push({ id: w.id, kind: 'worship', title: w.title, text: w.text }));
@@ -43,7 +44,8 @@ export async function syncOfflinePack(onProgress = () => {}) {
       onProgress(i + 1, jobs.length, j.title);
       try {
         // 嚴格排除影片與大型檔案，總量控制 50MB 內（避免 iOS 清除）
-        if (/video\//.test(j.mimeType) || j.size > OFFLINE_SINGLE_FILE_LIMIT) continue;
+        if (/video\//.test(j.mimeType)) { skipped.push({ title: j.title, reason: '影片不下載' }); continue; }
+        if (j.size > OFFLINE_SINGLE_FILE_LIMIT) { skipped.push({ title: j.title, reason: '單檔超過 8MB' }); continue; }
         let item;
         if (j.mimeType === DOC) {
           item = j.kind === 'worship'
@@ -56,10 +58,10 @@ export async function syncOfflinePack(onProgress = () => {}) {
           item = { ...j, blob: await google.download(j.id) };
         }
         const sz = sizeOf(item);
-        if (total + sz > OFFLINE_LIMIT_BYTES) continue;
+        if (total + sz > OFFLINE_LIMIT_BYTES) { skipped.push({ title: j.title, reason: '超過離線包 50MB 上限' }); continue; }
         total += sz;
         items.push(item);
-      } catch (e) { console.warn('離線包略過', j.title, e); }
+      } catch (e) { console.warn('離線包略過', j.title, e); skipped.push({ title: j.title, reason: '下載失敗' }); }
     }
     if (!items.some((x) => x.kind === 'emergency')) items.push({ id: 'emergency', kind: 'emergency', ...MOCK_EMERGENCY });
   }
@@ -72,7 +74,7 @@ export async function syncOfflinePack(onProgress = () => {}) {
     onProgress(items.length, items.length, '約拿與大魚三語音檔');
     audioLangs = await downloadAllJonahAudio((label) => onProgress(items.length, items.length, `約拿音檔・${label}`)).catch(() => []);
   }
-  await db.put('kv', { syncedAt, count: items.length, bytes: items.reduce((a, b) => a + sizeOf(b), 0), audioLangs }, 'packMeta');
+  await db.put('kv', { syncedAt, count: items.length, bytes: items.reduce((a, b) => a + sizeOf(b), 0), audioLangs, skipped }, 'packMeta');
   emitDbChange();
   return db.get('kv', 'packMeta');
 }

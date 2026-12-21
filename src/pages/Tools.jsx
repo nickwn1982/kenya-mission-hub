@@ -86,8 +86,16 @@ function OfflinePack({ ctx }) {
       <h2 className="font-black flex items-center gap-2"><HardDrive size={18} />離線包（馬賽 3 天無電無網）</h2>
       {meta ? (
         <div className="text-sm space-y-1" data-testid="pack-meta">
-          <div className="flex items-center gap-1 text-green-700 font-bold"><CheckCircle2 size={16} />已同步 {meta.count} 項・{fmtBytes(meta.bytes)} / {fmtBytes(OFFLINE_LIMIT_BYTES)}</div>
-          <div className="text-muted">{new Date(meta.syncedAt).toLocaleString('zh-TW')}・{Object.entries(counts).map(([k, v]) => `${labels[k] || k} ${v}`).join('、')}・Sema 卡內建{meta.audioLangs?.length ? `・約拿音檔 ${meta.audioLangs.length}/3` : ''}</div>
+          <div className="flex items-center gap-1 text-green-700 font-bold"><CheckCircle2 size={16} />已同步 {meta.count} 項・共 {fmtBytes(meta.bytes)}（上限 {fmtBytes(OFFLINE_LIMIT_BYTES)}，沒用滿是正常的）</div>
+          <div className="text-muted">{new Date(meta.syncedAt).toLocaleString('zh-TW')}・{Object.entries(counts).map(([k, v]) => `${labels[k] || k} ${v}`).join('、')}・Sema 卡內建{meta.audioLangs?.length ? `・約拿音檔 ${meta.audioLangs.length}/3（約 19MB 另存，不計入上面容量）` : ''}</div>
+          {meta.skipped?.length > 0 && (
+            <details className="text-warn">
+              <summary className="font-bold cursor-pointer">略過 {meta.skipped.length} 項（點開看清單）</summary>
+              <ul className="list-disc pl-5 mt-1 space-y-0.5">
+                {meta.skipped.map((s, i) => <li key={i}>{s.title}・{s.reason}</li>)}
+              </ul>
+            </details>
+          )}
         </div>
       ) : <p className="text-sm text-muted">尚未同步。出發前（1/17 前）請在有網路時同步一次，並開飛航模式測試。</p>}
       {est && <p className="text-xs text-muted">裝置可用儲存空間：{fmtBytes(est.quota - est.usage)}</p>}
