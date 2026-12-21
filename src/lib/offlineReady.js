@@ -8,7 +8,15 @@ export async function checkOfflineReady() {
   let shellCached = false;
   try {
     if ('caches' in window) {
-      shellCached = !!(await caches.match('/index.html')) || !!(await caches.match('/'));
+      // Workbox precache 以 /index.html?__WB_REVISION__=... 為 key，必須 ignoreSearch 才比得到
+      shellCached = !!(await caches.match('/index.html', { ignoreSearch: true }))
+        || !!(await caches.match('/', { ignoreSearch: true }));
+      if (!shellCached) {
+        for (const name of await caches.keys()) {
+          const keys = await (await caches.open(name)).keys();
+          if (keys.some((r) => new URL(r.url).pathname.endsWith('/index.html'))) { shellCached = true; break; }
+        }
+      }
     }
   } catch { /* ignore */ }
   const swControlled = !!navigator.serviceWorker?.controller;
