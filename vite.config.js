@@ -12,7 +12,7 @@ export default defineConfig(({ mode }) => {
       VitePWA({
         registerType: 'autoUpdate',
         manifestFilename: 'manifest.webmanifest',
-        includeAssets: ['favicon.png', 'icons/apple-touch-icon.png', 'icons/banner.jpg'],
+        // 不用 includeAssets：globPatterns 已涵蓋這些檔案，重複列入會讓 precache 出現重複條目
         manifest: {
           name: '2027 巴拿巴肯亞短宣',
           short_name: '肯亞短宣',
@@ -33,6 +33,8 @@ export default defineConfig(({ mode }) => {
         },
         workbox: {
           globPatterns: ['**/*.{js,mjs,css,html,png,jpg,svg,webmanifest}'],
+          // manifest 與其圖示由外掛自動加入 precache，這裡排除避免重複條目
+          globIgnores: ['manifest.webmanifest', 'icons/icon-*.png', 'icons/maskable-*.png'],
           navigateFallback: `${base}index.html`,
           cleanupOutdatedCaches: true,
           maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { DownloadCloud, Loader2, Trash2, FolderLock, FolderOpen, Languages, PhoneCall, Settings, HardDrive, CheckCircle2, ExternalLink, Volume2, Map as MapIcon } from 'lucide-react';
+import { DownloadCloud, Loader2, Trash2, FolderLock, FolderOpen, Languages, PhoneCall, Settings, HardDrive, CheckCircle2, XCircle, RefreshCw, Plane, ExternalLink, Volume2, Map as MapIcon } from 'lucide-react';
 import ThemeSwitch from '../components/ThemeSwitch.jsx';
 import AppGuide from '../components/AppGuide.jsx';
 import { syncOfflinePack, packMeta, packItems, clearPack } from '../lib/offline.js';
@@ -9,11 +9,13 @@ import { fmtBytes } from '../lib/image.js';
 import { SEMA } from '../lib/sema.js';
 import { BORDERLINES } from '../lib/v2content.js';
 import { USE_MOCK, CONFIG, OFFLINE_LIMIT_BYTES } from '../lib/config.js';
+import { checkOfflineReady } from '../lib/offlineReady.js';
 
 export default function Tools({ ctx, logout }) {
   return (
     <div className="space-y-4">
       <AppGuide />
+      <OfflineReady ctx={ctx} />
       <OfflinePack ctx={ctx} />
       <Emergency />
       <MinistryTools />
@@ -21,6 +23,38 @@ export default function Tools({ ctx, logout }) {
       <Folders ctx={ctx} />
       <SettingsCard ctx={ctx} logout={logout} />
     </div>
+  );
+}
+
+/** 出發前離線就緒檢查：殼層快取＋離線包＋三語音檔，全部打勾再測飛航模式 */
+function OfflineReady({ ctx }) {
+  const [st, setSt] = useState(null);
+  const refresh = () => checkOfflineReady().then(setSt).catch(() => {});
+  useEffect(() => { refresh(); return onDbChange(refresh); }, []);
+  const Row = ({ ok, label, hint }) => (
+    <li className="flex items-start gap-2 text-[15px]">
+      {ok ? <CheckCircle2 size={19} className="text-green-700 shrink-0 mt-0.5" /> : <XCircle size={19} className="text-warn shrink-0 mt-0.5" />}
+      <span><b>{label}</b>{hint && <span className="text-muted">・{hint}</span>}</span>
+    </li>
+  );
+  return (
+    <section className="card p-4 space-y-3" data-testid="offline-ready">
+      <h2 className="font-black flex items-center gap-2"><Plane size={18} className="text-accent" />離線就緒檢查（出發前）</h2>
+      {!st ? <Loader2 className="animate-spin text-muted" /> : (
+        <>
+          <ul className="space-y-1.5">
+            <Row ok={st.shellCached} label="APP 本體已快取" hint={st.shellCached ? '飛航模式打得開' : '連網開啟 APP 等 10 秒再重新檢查'} />
+            <Row ok={st.packSynced} label="離線包已同步" hint={st.packSynced ? new Date(st.packAt).toLocaleString('zh-TW') : '請按下方一鍵同步離線包'} />
+            <Row ok={st.audioCount === 3} label={`約拿三語音檔 ${st.audioCount}/3`} hint={st.audioCount === 3 ? '中／英／Kiswahili 都在裝置上' : '到劇本敬拜下載，或同步離線包一併下載'} />
+            <Row ok={st.standalone} label="從主畫面圖示開啟" hint={st.standalone ? '目前是主畫面模式' : '目前是瀏覽器分頁，請先加入主畫面再用圖示開啟'} />
+          </ul>
+          {st.ready
+            ? <p className="text-sm font-bold text-green-700">✅ 全部就緒。請完全關閉 APP → 開飛航模式 → 從主畫面圖示開啟測試。</p>
+            : <p className="text-sm text-warn font-bold">尚未全部就緒，先補齊上面打叉的項目，再測飛航模式。</p>}
+          <button className="btn-ghost w-full" onClick={refresh} data-testid="offline-ready-refresh"><RefreshCw size={16} />重新檢查</button>
+        </>
+      )}
+    </section>
   );
 }
 
