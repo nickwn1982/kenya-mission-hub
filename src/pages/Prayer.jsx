@@ -1,4 +1,5 @@
-import { HeartHandshake, ExternalLink, CheckCircle2 } from 'lucide-react';
+import { useState } from 'react';
+import { HeartHandshake, ExternalLink, CheckCircle2, PenLine, X } from 'lucide-react';
 import { useLocalState } from '../lib/hooks.js';
 import { ymd } from '../lib/dates.js';
 import {
@@ -11,6 +12,7 @@ const SUBS = [['days', '每日代禱'], ['common', '公禱事項'], ['supplies',
 /** 靈修禱告：內容內建（來源：十天代禱網站），離線可讀；最新請求連原站 */
 export default function Prayer() {
   const [sub, setSub] = useLocalState('kmh.prayerSub', 'days');
+  const [showWall, setShowWall] = useState(false);
   const today = ymd();
   return (
     <div className="space-y-4">
@@ -18,7 +20,36 @@ export default function Prayer() {
         <h1 className="font-black flex items-center gap-2"><HeartHandshake size={20} className="text-accent" />靈修禱告・十天代禱</h1>
         <p className="text-sm text-muted mt-1">2027 年 1 月 15 日 – 24 日。謝謝你在禱告中與我們同行。</p>
         <p className="text-xs text-muted mt-1">內容內建於 APP，離線可讀；卡片上標示的姓名為該日代禱者。</p>
+        <div className="grid grid-cols-2 gap-2 mt-3">
+          <button onClick={() => setShowWall(!showWall)} aria-expanded={showWall} data-testid="prayer-wall-toggle" className="btn-primary !py-3 text-sm">
+            {showWall ? <X size={16} /> : <PenLine size={16} />}{showWall ? '收起填寫區' : '填寫代禱事項'}
+          </button>
+          <a href={PRAYER_SOURCE} target="_blank" rel="noopener noreferrer" className="btn-ghost !py-3 text-sm">
+            <ExternalLink size={16} />開啟原網站
+          </a>
+        </div>
       </section>
+
+      {showWall && (
+        <section className="card overflow-hidden" data-testid="prayer-wall">
+          <div className="p-4 pb-2 space-y-1">
+            <h2 className="font-black">填寫代禱事項（Live Prayer Wall）</h2>
+            <p className="text-sm text-muted">在下方填「人名」與「事項」後按「送出代禱請求」，會直接更新到原網站；也可展開每則代禱「留下禱告」。這裡的請求和回應可由持有網站連結的人看到，請只分享適合公開的內容。填寫需連網。</p>
+          </div>
+          <iframe
+            title="十天代禱原網站填寫區"
+            src={`${PRAYER_SOURCE}#updates`}
+            className="w-full border-0 bg-white"
+            style={{ height: '72dvh' }}
+            loading="lazy"
+          />
+          <div className="p-4 pt-2">
+            <a href={`${PRAYER_SOURCE}#updates`} target="_blank" rel="noopener noreferrer" className="btn-ghost w-full !py-3 text-sm">
+              <ExternalLink size={16} />若上方空白或無法填寫，點此開啟原站填寫
+            </a>
+          </div>
+        </section>
+      )}
 
       <div className="flex gap-1 p-1 card" role="tablist" aria-label="靈修禱告分頁">
         {SUBS.map(([k, l]) => (
@@ -118,9 +149,9 @@ export default function Prayer() {
               <p className="text-sm text-muted leading-relaxed">{p.en}</p>
             </section>
           ))}
-          <a href={`${PRAYER_SOURCE}#updates`} target="_blank" rel="noopener noreferrer" className="btn-ghost w-full !py-3 text-sm">
-            <ExternalLink size={16} />最新代禱請求／留下禱告（原站，需網路）
-          </a>
+          <button onClick={() => { setShowWall(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="btn-primary w-full !py-3 text-sm">
+            <PenLine size={16} />填寫代禱事項／查看最新請求
+          </button>
         </div>
       )}
 
