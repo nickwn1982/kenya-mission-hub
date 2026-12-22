@@ -3,34 +3,34 @@
 export const PRAYER_SOURCE = 'https://kenya-nine-days-of-prayer.sylvia-in-write.chatgpt.site/';
 
 export const PRAYER_DAYS = [
-  { date: '2027-01-15', label: '1/15（週五）', who: 'Esther Shih & Ida', title: '出發與長途飛行', titleEn: 'Departure & the long flight',
+  { date: '2027-01-15', label: '1/15（週五）', labelEn: 'Jan 15 (Fri)', who: 'Esther Shih & Ida', title: '出發與長途飛行', titleEn: 'Departure & the long flight',
     zh: ['求主保守出入平安、轉機順利，長途飛行中有好的休息', '求主保守每位隊員身心靈健康，心分別為聖，預備好服事'],
     en: ['Pray for safe travel, smooth connections and good rest on the long flight', 'Pray for health in body, soul and spirit, and hearts set apart and ready to serve'] },
-  { date: '2027-01-16', label: '1/16（週六）', who: 'Sue & Ken', title: '抵達內羅畢與適應', titleEn: 'Arrival in Nairobi & settling in',
+  { date: '2027-01-16', label: '1/16（週六）', labelEn: 'Jan 16 (Sat)', who: 'Sue & Ken', title: '抵達內羅畢與適應', titleEn: 'Arrival in Nairobi & settling in',
     zh: ['求主保守順利抵達、入境與交通平安', '求主幫助隊員適應時差、氣候與飲食，有充足休息'],
     en: ['Pray for a smooth arrival, entry and transport', 'Pray for adjustment to jet lag, climate and food, with ample rest'] },
-  { date: '2027-01-17', label: '1/17（週日）', who: 'yahui & Leema', title: '敬拜服事與前往馬賽', titleEn: 'Worship ministry & travel to Maasai',
+  { date: '2027-01-17', label: '1/17（週日）', labelEn: 'Jan 17 (Sun)', who: 'yahui & Leema', title: '敬拜服事與前往馬賽', titleEn: 'Worship ministry & travel to Maasai',
     zh: ['求主祝福在華人教會的敬拜與服事，聖靈同在', '求主保守前往馬賽部落的路程平安，與在地同工有美好連結'],
     en: ['Pray for worship and ministry at the Chinese church, with the Holy Spirit’s presence', 'Pray for safe travel to the Maasai community and good connection with local co-workers'] },
-  { date: '2027-01-18', label: '1/18（週一）', who: 'Vicky', title: '兒童營第一天・建立信任', titleEn: 'Kids’ camp Day 1 · Building trust',
+  { date: '2027-01-18', label: '1/18（週一）', labelEn: 'Jan 18 (Mon)', who: 'Vicky', title: '兒童營第一天・建立信任', titleEn: 'Kids’ camp Day 1 · Building trust',
     zh: ['求主幫助隊員與孩子建立信任，孩子敞開心', '求主保守營會流程、翻譯與秩序順利'],
     en: ['Pray that trust is built and children open their hearts', 'Pray for smooth programme, translation and order'] },
-  { date: '2027-01-19', label: '1/19（週二）', who: 'Dora', title: '兒童營第二天・聽見福音', titleEn: 'Kids’ camp Day 2 · Hearing the gospel',
+  { date: '2027-01-19', label: '1/19（週二）', labelEn: 'Jan 19 (Tue)', who: 'Dora', title: '兒童營第二天・聽見福音', titleEn: 'Kids’ camp Day 2 · Hearing the gospel',
     zh: ['求主讓孩子清楚聽見福音，聖靈感動他們的心', '求主賜隊員智慧與愛心陪伴、回應孩子'],
     en: ['Pray children clearly hear the gospel and the Holy Spirit touches their hearts', 'Pray for wisdom and love in accompanying and responding to the children'] },
-  { date: '2027-01-20', label: '1/20（週三）', who: 'Gloria & Yongxun', title: '兒童營第三天・祝福與陪伴', titleEn: 'Kids’ camp Day 3 · Blessing & accompaniment',
+  { date: '2027-01-20', label: '1/20（週三）', labelEn: 'Jan 20 (Wed)', who: 'Gloria & Yongxun', title: '兒童營第三天・祝福與陪伴', titleEn: 'Kids’ camp Day 3 · Blessing & accompaniment',
     zh: ['求主祝福每位孩子，福音種子在心中成長', '求主保守告別與後續陪伴，交託給在地教會與老師'],
     en: ['Pray God blesses every child and the gospel seed grows', 'Pray for farewells and follow-up care entrusted to the local church and teachers'] },
-  { date: '2027-01-21', label: '1/21（週四）', who: 'Sherry', title: '婦女關懷與社區探訪', titleEn: 'Women’s care & community visits',
+  { date: '2027-01-21', label: '1/21（週四）', labelEn: 'Jan 21 (Thu)', who: 'Sherry', title: '婦女關懷與社區探訪', titleEn: 'Women’s care & community visits',
     zh: ['求主祝福婦女關懷與手工皂衛教，婦女經歷主的愛', '求主保守社區探訪，帶來安慰與盼望'],
     en: ['Pray for women’s care and soap hygiene teaching, that women experience God’s love', 'Pray community visits bring comfort and hope'] },
-  { date: '2027-01-22', label: '1/22（週五）', who: 'Jean', title: '在地同工與服事交接', titleEn: 'Local co-workers & handover',
+  { date: '2027-01-22', label: '1/22（週五）', labelEn: 'Jan 22 (Fri)', who: 'Jean', title: '在地同工與服事交接', titleEn: 'Local co-workers & handover',
     zh: ['求主祝福在地宣教士、教會同工與翻譯老師', '求主保守服事交接順利，事工持續興旺'],
     en: ['Pray for local missionaries, church co-workers and translators', 'Pray for a smooth handover and continuing ministry'] },
-  { date: '2027-01-23', label: '1/23（週六）', who: 'Esther Chang', title: '啟程返台', titleEn: 'Journey home',
+  { date: '2027-01-23', label: '1/23（週六）', labelEn: 'Jan 23 (Sat)', who: 'Esther Chang', title: '啟程返台', titleEn: 'Journey home',
     zh: ['求主保守返程交通與長途飛行平安', '求主保守隊員身心靈，帶著感恩回家'],
     en: ['Pray for safe return travel and long flight', 'Pray for body, soul and spirit, returning home with gratitude'] },
-  { date: '2027-01-24', label: '1/24（週日）', who: '', title: '平安抵台與重新得力', titleEn: 'Safe arrival in Taiwan & renewed strength',
+  { date: '2027-01-24', label: '1/24（週日）', labelEn: 'Jan 24 (Sun)', who: '', title: '平安抵台與重新得力', titleEn: 'Safe arrival in Taiwan & renewed strength',
     zh: ['感謝主保守平安抵台', '求主使隊員重新得力，分享見證、持續為肯亞禱告'],
     en: ['Thank God for safe arrival in Taiwan', 'Pray for renewed strength, sharing testimonies and continued prayer for Kenya'] },
 ];
@@ -61,9 +61,11 @@ export const COMMON_PRAYER_KENYA = [
 
 export const COMMON_PRAYER_OTHERS = [
   { title: '為菲律賓隊禱告', titleEn: 'Pray for the Philippines Team',
-    zh: '為菲律賓短宣隊的出入平安、身體健康、團隊合一、在地同工與服事果效禱告，求主寶血遮蓋、聖靈帶領每一步，使福音廣傳、生命被觸摸。' },
+    zh: '菲律賓短宣隊\n為菲律賓短宣團隊代禱：\n1.求主賜下禱告的恩膏，願我們為菲律賓未得之名禱告，每一次都有領受，也求主賜下合一的靈在我們團隊當中，賜我們教學的智慧，讓每一次與八打雁省居民的相遇都成為祝福。\n2.求主寶血遮蓋每位同工的家庭及家人，不受到黑暗權勢的攻擊與蒙蔽；也保守每位同工的身心靈在不同的服事現場彼此扶持、同心配搭，讓我們帶去的不只是知識與活動，更是基督的愛。',
+    en: 'Philippines Mission Team\n1. Pray that the Lord anoints the team as they intercede for unreached people in the Philippines and among other unreached groups, and that He guides them to the hearts He is preparing to hear the gospel.\n2. Pray that the Lord fills the team with His Spirit, heals and renews every member, removes every hindrance, and turns every trial into a blessing.\n3. Pray that the Lord blesses and anoints the people they meet, so they receive blessing and experience the love of Jesus.' },
   { title: '為日本隊禱告', titleEn: 'Pray for the Japan Team',
-    zh: '為日本短宣隊的出入平安、身體健康、團隊合一、在地教會與同工、語言溝通與服事果效禱告，求主開啟人心、堅固信徒。' },
+    zh: '日本短宣隊\n1. 當地宣教士\n求主祝福並堅固當地宣教士，讓他們信靠神的同在與帶領，持守神對亞伯拉罕後裔所腳踏之地的祝福應許。也求主使營商宣教大有果效。\n2. 熊本居民\n求主軟化熊本居民的心，將石心換成肉心，讓他們明白福音的美好。\n3. 交通與住宿\n求主保守短宣期間出入平安，交通與住宿安排順利。\n4. 台日文化交流\n為愛宴的鍋具、食材、調味與時間安排禱告。也求主保守晚宴主持、戲劇節目的時間與呈現，以及同工溝通和與當地教會的交流。',
+    en: 'Japan Mission Team\n1. Local missionaries\nPray that God strengthens the missionaries, helps them trust His presence and guidance, and reminds them that He is always with them.\n2. People in Kumamoto\nPray that God softens the hearts of Kumamoto residents and helps them see the goodness of the gospel and God’s love.\n3. Travel and accommodation\nPray for safe travel and smooth accommodation arrangements throughout the trip.\n4. Taiwan–Japan cultural exchange\nPray for the cookware, ingredients, seasoning, and timing of the shared meal. Pray that the dinner helps people experience Taiwanese culture and opens hearts for deeper connection.' },
 ];
 
 export const SUPPLIES = [
