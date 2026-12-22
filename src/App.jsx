@@ -4,6 +4,7 @@ import BottomNav from './components/BottomNav.jsx';
 import ThemeSwitch from './components/ThemeSwitch.jsx';
 import Home from './pages/Home.jsx';
 import Scripts from './pages/Scripts.jsx';
+import Prayer from './pages/Prayer.jsx';
 import Receipt from './pages/Receipt.jsx';
 import Tools from './pages/Tools.jsx';
 import Settlement from './pages/Settlement.jsx';
@@ -75,6 +76,7 @@ export default function App() {
       <main className="flex-1 w-full max-w-3xl mx-auto px-4 pt-4 pb-28">
         {tab === 'home' && <Home ctx={ctx} />}
         {tab === 'scripts' && <Scripts ctx={ctx} />}
+        {tab === 'prayer' && <Prayer ctx={ctx} />}
         {tab === 'receipt' && <Receipt ctx={ctx} />}
         {tab === 'settle' && <Settlement ctx={ctx} />}
         {tab === 'tools' && <Tools ctx={ctx} logout={logout} />}

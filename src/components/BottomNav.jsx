@@ -1,8 +1,9 @@
-import { LayoutDashboard, BookOpenText, Camera, Scale, Wrench } from 'lucide-react';
+import { LayoutDashboard, BookOpenText, HeartHandshake, Camera, Scale, Wrench } from 'lucide-react';
 
 const TABS = [
   { key: 'home', label: '首頁戰情', Icon: LayoutDashboard },
   { key: 'scripts', label: '劇本敬拜', Icon: BookOpenText },
+  { key: 'prayer', label: '靈修禱告', Icon: HeartHandshake },
   { key: 'receipt', label: '快拍單據', Icon: Camera },
   { key: 'settle', label: '分帳結算', Icon: Scale },
   { key: 'tools', label: '資料工具', Icon: Wrench },
@@ -11,7 +12,7 @@ const TABS = [
 export default function BottomNav({ tab, setTab, pending }) {
   return (
     <nav className="fixed bottom-0 inset-x-0 z-30 bg-card/95 backdrop-blur border-t border-line safe-bottom" aria-label="主導覽">
-      <div className="max-w-3xl mx-auto grid grid-cols-5">
+      <div className="max-w-3xl mx-auto grid grid-cols-6">
         {TABS.map(({ key, label, Icon }) => {
           const on = tab === key;
           return (
