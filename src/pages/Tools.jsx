@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { DownloadCloud, Loader2, Trash2, FolderLock, FolderOpen, Languages, PhoneCall, Settings, HardDrive, CheckCircle2, XCircle, RefreshCw, Plane, ExternalLink, Volume2, Map as MapIcon } from 'lucide-react';
 import ThemeSwitch from '../components/ThemeSwitch.jsx';
 import AppGuide from '../components/AppGuide.jsx';
+import PersonalDocs from '../components/PersonalDocs.jsx';
 import { syncOfflinePack, packMeta, packItems, clearPack } from '../lib/offline.js';
 import { folderOverview } from '../lib/data.js';
 import { onDbChange } from '../lib/db.js';
@@ -14,6 +15,7 @@ import { checkOfflineReady } from '../lib/offlineReady.js';
 export default function Tools({ ctx, logout }) {
   return (
     <div className="space-y-4">
+      <PersonalDocs ctx={ctx} />
       <AppGuide />
       <OfflineReady ctx={ctx} />
       <OfflinePack ctx={ctx} />
