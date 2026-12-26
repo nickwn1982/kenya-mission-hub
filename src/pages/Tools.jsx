@@ -161,8 +161,35 @@ function MinistryTools() {
 
 function SemaCards() {
   const [g, setG] = useState(0);
+  const [noSwVoice, setNoSwVoice] = useState(false);
+  // Android Chrome：語音清單非同步載入，且多數裝置未安裝史瓦希里語音包，
+  // 指定 sw-KE 又無對應語音時會完全無聲（乃一回報）。先預載語音，朗讀時挑選：
+  // 史瓦希里語音優先，否則退回英文語音唸（拼音式發音仍可溝通），避免無聲。
+  useEffect(() => {
+    if (!('speechSynthesis' in window)) return undefined;
+    const check = () => {
+      const vs = speechSynthesis.getVoices();
+      if (vs.length) setNoSwVoice(!vs.some((v) => v.lang?.toLowerCase().startsWith('sw')));
+    };
+    check();
+    speechSynthesis.addEventListener?.('voiceschanged', check);
+    return () => speechSynthesis.removeEventListener?.('voiceschanged', check);
+  }, []);
   const speak = (text) => {
-    try { const u = new SpeechSynthesisUtterance(text); u.lang = 'sw-KE'; u.rate = 0.85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { /* ignore */ }
+    try {
+      const vs = speechSynthesis.getVoices();
+      const voice = vs.find((v) => v.lang?.toLowerCase().startsWith('sw'))
+        || vs.find((v) => v.lang?.toLowerCase().startsWith('en')) || null;
+      const u = new SpeechSynthesisUtterance(text);
+      if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'sw-KE';
+      u.rate = 0.85;
+      // Android Chrome 在 cancel() 後同一個 tick 直接 speak() 常被吞掉；先 resume 再延遲送出
+      speechSynthesis.resume();
+      if (speechSynthesis.speaking || speechSynthesis.pending) {
+        speechSynthesis.cancel();
+        setTimeout(() => speechSynthesis.speak(u), 60);
+      } else speechSynthesis.speak(u);
+    } catch { /* ignore */ }
   };
   return (
     <section className="card p-4 space-y-3" data-testid="sema">
@@ -172,6 +199,7 @@ function SemaCards() {
           <button key={s.group} onClick={() => setG(i)} className={`shrink-0 px-3 py-1.5 rounded-full text-sm font-bold border ${g === i ? 'bg-accent text-accentInk border-accent' : 'border-line'}`}>{s.group}</button>
         ))}
       </div>
+      {noSwVoice && <p className="text-xs text-muted">此裝置未安裝史瓦希里語音，先以英文語音朗讀；Android 可至「設定→語言與輸入→文字轉語音」下載 Kiswahili 語音包，發音會更準。</p>}
       <ul className="divide-y divide-line">
         {SEMA[g].items.map(([zh, en, sw]) => (
           <li key={zh} className="py-2.5 flex items-center gap-2">

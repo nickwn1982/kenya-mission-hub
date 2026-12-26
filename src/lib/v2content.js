@@ -40,7 +40,7 @@ export const VENUE = {
 
 // 12/16 會議決議：不再線上開會，改每週實體實作／彩排；各負責人先備妥材料道具
 export const REHEARSALS = [
-  { date: '2026-12-27', time: '15:00', title: '實體練習', venue: true },
+  { date: '2026-12-27', time: '15:00', title: '實體練習', note: '帶已購買／捐贈物資來分配行李（牙刷120支、假牙5套、鉛筆390支、橡皮擦390個、足球7顆）；後續收到的物資陸續帶來分配，勿等1/15到機場才分（乃一提醒）', venue: true },
   { date: '2027-01-05', time: '19:00', title: '實體練習', venue: true },
   { date: '2027-01-06', time: '課前', title: '提早到教室演練', note: '集合時間待確認；比照戶外：用充電藍牙喇叭', venue: false },
   { date: '2027-01-10', time: '15:00', title: '出發前實體演練', venue: true },
@@ -48,7 +48,7 @@ export const REHEARSALS = [
 
 // ---------- 9 日總行程 ----------
 export const ITINERARY = [
-  { date: '2027-01-15', title: '台灣出發', note: '機場集合（時間依機票）' },
+  { date: '2027-01-15', title: '台灣出發', note: '機場集合（時間依機票）；物資行李請事先分配好，勿留到機場才分；電子簽證紙本夾護照' },
   { date: '2027-01-16', title: '抵達奈洛比', note: '過海關兩兩分開、迅速通關；換匯、調時差' },
   { date: '2027-01-17', title: '內羅畢靈糧堂主日', note: '主日敬拜 5 首＋講道《真正高品質的人生》' },
   { date: '2027-01-18', title: '馬賽品格營 Day 1', note: '約拿與大魚｜無電無網', offline: true, camp: 0 },
@@ -121,7 +121,7 @@ export const CHECKLIST = [
     items: [
       { id: 'visa-tourism', text: '線上簽證選 Tourism 申請', warn: '系統無法中途存檔，資料備齊再一次填完' },
       { id: 'visa-insurance', text: '加購保險' },
-      { id: 'visa-print', text: '簽證彩色列印，夾在護照中' },
+      { id: 'visa-print', text: '電子簽證印下來放在護照裡', warn: '紫琳提醒：出發前務必完成，勿只存手機' },
       { id: 'visa-customs', text: '1/16 過海關：兩兩分開、迅速通關' },
     ],
   },
@@ -131,6 +131,8 @@ export const CHECKLIST = [
       { id: 'money-usd', text: '備妥新版 100 美元大鈔（勿帶舊版）' },
       { id: 'money-prepay', text: '預繳美金現金交財務（李玉雯）統一支付當地費用' },
       { id: 'money-sheet', text: '在共編《2027肯亞短宣需求物資清單》填自己的頁籤（不另開新檔）', link: 'supply' },
+      { id: 'money-luggage', text: '捐贈物資陸續收到就帶到練習分配行李', sub: '12/27先帶：牙刷120支、假牙5套、鉛筆390支、橡皮擦390個、足球7顆；勿等1/15機場分配' },
+      { id: 'money-ball', text: '足球為4號球（7顆，已募得，勿打氣攜帶）', sub: '球針／打氣筒為通用規格，4號球可用；到肯亞再打氣' },
     ],
   },
   {
