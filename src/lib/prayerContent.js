@@ -1,5 +1,5 @@
 // 靈修禱告內容：來源「肯亞短宣｜十天代禱」https://kenya-nine-days-of-prayer.sylvia-in-write.chatgpt.site/
-// 2026-12-22 擷取內建，離線可讀；最新代禱請求（Live Prayer Wall）請連原站查看。
+// 2026-12-22 擷取內建、2026-12-26 同步更新，離線可讀；最新代禱請求（Live Prayer Wall）請連原站查看。
 export const PRAYER_SOURCE = 'https://kenya-nine-days-of-prayer.sylvia-in-write.chatgpt.site/';
 
 export const PRAYER_DAYS = [
@@ -76,11 +76,11 @@ export const SUPPLIES = [
     zh: '每天 130 個，讓三天來參加兒童營的孩子都能拿到。',
     en: '130 per day so every child attending the three-day camp can receive an eraser.' },
   { title: '足球 7 顆（請勿打氣）', titleEn: '7 soccer balls (please leave them deflated)',
-    zh: '用於大地遊戲，活動結束後會留給當地的孩子。',
-    en: 'We’ll use the balls for outdoor group games and leave them with local children afterward.' },
+    zh: '用於大地遊戲，活動結束後會留給當地的孩子。已有 6 顆，差 1 顆。',
+    en: 'We’ll use the balls for outdoor group games and leave them with local children afterward. 6 soccer balls collected, 1 still needed.' },
   { title: '有獎徵答禮物', titleEn: 'Quiz Prizes',
-    zh: '尺 30 把、彩虹蠟筆 30 枝。兒童營每天各送出 10 份，連續三天。',
-    en: '30 rulers and 30 rainbow crayons. We’ll give away 10 of each per day over the three days of camp.' },
+    zh: '尺 30 把、彩虹蠟筆 30 枝。兒童營每天各送出 10 份，連續三天。已募得一天份。',
+    en: '30 rulers and 30 rainbow crayons. We’ll give away 10 of each per day over the three days of camp. One day’s worth of prizes has been collected.' },
   { title: '馬賽手工皂 130 份', titleEn: '130 bars of handmade Maasai soap',
     zh: '屆時會向當地婦女購買手工皂，支持她們的生計。手工皂會用於洗手衛教課程，並送給孩子帶回家。',
     en: 'We’ll buy the handmade soap from local women to support their livelihoods and give it to the children to use in the handwashing lesson and take home.' },

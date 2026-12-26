@@ -27,7 +27,7 @@ const T = {
     done: '已募得', doneNote: '已募得，謝謝您的愛心！',
     ongoing: '禱告中', answered: '已成就',
     teamWrite: '填寫代禱事項／查看最新請求',
-    source: '內容來源：', sourceName: '肯亞短宣｜十天代禱', synced: '（2026-12-22 同步內建）',
+    source: '內容來源：', sourceName: '肯亞短宣｜十天代禱', synced: '（2026-12-26 同步內建）',
   },
   en: {
     title: 'Devotion & Prayer · Ten Days of Prayer',
@@ -43,7 +43,7 @@ const T = {
     done: 'Collected', doneNote: 'Fully collected. Thank you for your generosity!',
     ongoing: 'Ongoing Prayers', answered: 'Answered Prayers',
     teamWrite: 'Write a prayer request / view latest',
-    source: 'Source: ', sourceName: 'Kenya Mission · Ten Days of Prayer', synced: ' (synced 2026-12-22)',
+    source: 'Source: ', sourceName: 'Kenya Mission · Ten Days of Prayer', synced: ' (synced 2026-12-26)',
   },
 };
 
