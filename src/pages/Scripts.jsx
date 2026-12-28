@@ -8,6 +8,7 @@ import { useLocalState, useWakeLock } from '../lib/hooks.js';
 import { USE_MOCK } from '../lib/config.js';
 import WorshipLinks from '../components/v2/WorshipLinks.jsx';
 import JonahPlayer from '../components/JonahPlayer.jsx';
+import WorshipPlayer from '../components/WorshipPlayer.jsx';
 
 export default function Scripts({ ctx }) {
   const [sub, setSub] = useLocalState('kmh.scriptsTab', 'drama');
@@ -21,7 +22,7 @@ export default function Scripts({ ctx }) {
             className={`flex-1 py-2 rounded-xl text-sm font-bold flex items-center justify-center gap-1 ${sub === k ? 'bg-accent text-accentInk' : 'text-muted'}`}><Icon size={16} />{l}</button>
         ))}
       </div>
-      {sub === 'worship' ? <><WorshipLinks online={ctx.online} /><h3 className="font-black px-1 pt-2">和弦／歌詞卡（可離線）</h3><WorshipList ctx={ctx} /></>
+      {sub === 'worship' ? <><WorshipPlayer ctx={ctx} /><WorshipLinks online={ctx.online} /><h3 className="font-black px-1 pt-2">和弦／歌詞卡（可離線）</h3><WorshipList ctx={ctx} /></>
         : <>{sub === 'drama' && <JonahPlayer ctx={ctx} />}<DocList group={sub} ctx={ctx} onOpen={setOpen} /></>}
     </div>
   );

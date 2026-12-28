@@ -1,6 +1,6 @@
 import { openDB } from 'idb';
 
-const dbp = openDB('kenya-hub', 3, {
+const dbp = openDB('kenya-hub', 4, {
   upgrade(db, oldVersion) {
     if (oldVersion < 1) {
       db.createObjectStore('pack', { keyPath: 'id' });   // 離線包內容
@@ -15,6 +15,10 @@ const dbp = openDB('kenya-hub', 3, {
     if (oldVersion < 3) {
       // 約拿三語旁白音檔（keyPath: lang = zh/en/sw），下載後離線播放；既有資料不受影響
       db.createObjectStore('audio', { keyPath: 'lang' });
+    }
+    if (oldVersion < 4) {
+      // 兒童營敬拜影片（keyPath: key = shout/jesus/oneway），下載後離線播放；既有資料不受影響
+      db.createObjectStore('media', { keyPath: 'key' });
     }
   },
 });
