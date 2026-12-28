@@ -173,6 +173,9 @@ try {
     assert.equal(await page.getByTestId('camera-input').getAttribute('capture'), 'environment');
     assert.equal(await page.getByTestId('gallery-input').getAttribute('capture'), null, '相簿上傳不應強制開相機');
     await page.getByTestId('upload').waitFor();
+    const catOpts = await page.getByTestId('f-category').locator('option').allInnerTexts();
+    assert.ok(catOpts.includes('兒童品格營教材'), `分類應含兒童品格營教材：${catOpts}`);
+    assert.ok(!catOpts.includes('團員團費'), '分類不應含收入項目');
     assert.equal(await page.getByTestId('f-handler').inputValue(), '温國政', '經手人應自動對應登入者（溫→温）');
     const opts = await page.getByTestId('f-handler').locator('option').allInnerTexts();
     assert.ok(opts.includes('羅紫琳'), `經手人清單應含羅紫琳：${opts}`);
@@ -186,6 +189,7 @@ try {
     const d = await page.locator('input[type=date]').boundingBox(); const h = await page.getByTestId('f-handler').boundingBox();
     assert.ok(d.x + d.width <= h.x + 1, `日期欄(${d.x + d.width})不應蓋到經手人(${h.x})`);
     await page.screenshot({ path: 'screenshots/08-receipt.png', fullPage: true });
+    await page.getByTestId('f-category').selectOption('兒童品格營教材');
     await page.getByTestId('submit').click();
     await page.getByTestId('next-banner').filter({ hasText: '已上傳' }).waitFor();
   });
@@ -195,6 +199,7 @@ try {
     await page.getByTestId('gallery-input').setInputFiles('scripts/test-receipt.jpg');
     await page.getByTestId('ocr-msg').filter({ hasText: 'AI 已辨識' }).waitFor({ timeout: 15000 });
     assert.ok((await page.getByTestId('f-item').inputValue()).includes('展示文具行'));
+    await page.getByTestId('f-category').selectOption('兒童品格營教材');
     await page.getByTestId('submit').click();
     await page.getByTestId('next-banner').filter({ hasText: '已送 2 張' }).waitFor();
   });
@@ -205,6 +210,7 @@ try {
     await page.getByTestId('ocr-msg').filter({ hasText: '離線中' }).waitFor({ timeout: 15000 });
     await page.getByTestId('f-item').fill('離線測試_水');
     await page.getByTestId('f-amount').fill('300');
+    await page.getByTestId('f-category').selectOption('兒童品格營教材');
     await page.getByTestId('submit').click();
     await page.getByTestId('next-banner').filter({ hasText: '待同步' }).waitFor();
     assert.equal(await page.getByTestId('queue-badge').innerText(), '1');

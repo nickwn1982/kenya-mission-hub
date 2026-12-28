@@ -12,12 +12,16 @@ import { isSupabaseConfigured } from '../lib/supabase';
 import { enqueueExpense } from '../lib/offlineSyncQueue';
 import { receiptToExpenseInput, TEAM_CACHE_KEY } from '../lib/receiptExpense';
 import ExpenseSyncPanel from '../components/ExpenseSyncPanel.jsx';
+import { CATEGORIES as FUND_CATEGORIES, INCOME_CATEGORIES as FUND_INCOME_CATEGORIES } from '../lib/fund.js';
 
 // 設定 Supabase 後，送出改走「Drive → Supabase 記帳（→ 試算表）」離線佇列；展示模式維持原流程
 const USE_SUPABASE_LEDGER = isSupabaseConfigured && !USE_MOCK;
 
 const CURRENCIES = ['TWD', 'KES', 'USD'];
 const PAY = ['現金', '轉帳', '信用卡', 'M-Pesa', '公積金萬用罐'];
+// 收支登記表「預算表」的支出項目（內建備援；連網登入後會以試算表最新清單覆蓋）
+const EXPENSE_CATS = ['機票', '簽證／疫苗／保險', '當地住宿', '當地交通', '餐費', '兒童品格營教材', '兒童禮物', '醫療衛教用品', '敬拜／音響器材', '對當地教會奉獻', '行李超重／運費', '匯兌手續費', '雜支'];
+const FUND_EXPENSE_CATS = FUND_CATEGORIES.filter((c) => !FUND_INCOME_CATEGORIES.includes(c) || c === '其他雜項');
 
 const blank = (handler) => ({
   target: defaultReceiptTarget(), ledger: 'expense', date: ymd(), item: '', currency: defaultReceiptTarget() === 'local' ? 'KES' : 'TWD',
@@ -42,7 +46,7 @@ export default function Receipt({ ctx }) {
   const [msg, setMsg] = useState(null);
   const [ocrMsg, setOcrMsg] = useState(null);
   const [perm, setPerm] = useState(null);
-  const [cats, setCats] = useState([]);
+  const [cats, setCats] = useState(EXPENSE_CATS);
   const fileRef = useRef(null);
   const galleryRef = useRef(null);
   const set = (k, v) => setF((s) => ({ ...s, [k]: v }));
@@ -55,10 +59,15 @@ export default function Receipt({ ctx }) {
     receiptPermission(f.target).then(setPerm).catch(() => setPerm({ canUpload: false, canEditFinance: false }));
   }, [f.target, needLogin, ctx.online]);
   useEffect(() => {
-    // 預算項目候選：讀取收支登記表「預算表」A 欄
-    if (USE_MOCK || needLogin || !ctx.online || !CONFIG.sheets.expense.id) { setCats(['勞作材料', '禮物', '交通', '餐費', '住宿', '其他']); return; }
-    google.sheetValues(CONFIG.sheets.expense.id, '預算表!A2:A30').then((v) => setCats(v.flat().filter(Boolean))).catch(() => {});
+    // 預算項目候選：讀取收支登記表「預算表」A:B，只列支出項目；讀不到就用內建清單
+    if (USE_MOCK || needLogin || !ctx.online || !CONFIG.sheets.expense.id) return;
+    google.sheetValues(CONFIG.sheets.expense.id, '預算表!A2:B30')
+      .then((v) => { const list = v.filter((r) => r[0] && r[1] === '支出').map((r) => r[0]); if (list.length) setCats(list); })
+      .catch(() => {});
   }, [needLogin, ctx.online]);
+  const catOptions = f.ledger === 'fund' ? FUND_EXPENSE_CATS : cats;
+  // 切換收支表時，分類不在新清單內就清空，避免寫入錯分類
+  useEffect(() => { if (f.category && !catOptions.includes(f.category)) set('category', ''); }, [f.ledger]);
   useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);
   // 登入後自動帶入登入者為經手人（使用者手動改過就不覆蓋）
   useEffect(() => { const m = matchMember(ctx.user); if (m && !handlerTouched.current) set('handler', m); }, [ctx.user]);
@@ -135,7 +144,7 @@ export default function Receipt({ ctx }) {
     finally { setBusy(''); }
   };
 
-  const valid = blob && f.item.trim() && Number(f.amount) > 0 && f.handler && (f.currency === 'TWD' || Number(f.rate) > 0);
+  const valid = blob && f.item.trim() && Number(f.amount) > 0 && f.category && f.handler && (f.currency === 'TWD' || Number(f.rate) > 0);
   const locked = perm && !perm.canUpload;
 
   const submit = async () => {
@@ -249,8 +258,10 @@ export default function Receipt({ ctx }) {
           <div className="self-end pb-3 text-sm text-muted">≈ TWD {Math.round(Number(f.amount) * Number(f.rate)).toLocaleString()}</div>
         )}
         <Field label="預算項目／分類">
-          <input className="input" list="cats" value={f.category} onChange={(e) => set('category', e.target.value)} placeholder="選擇或輸入" />
-          <datalist id="cats">{cats.map((c) => <option key={c} value={c} />)}</datalist>
+          <select className="input" value={f.category} onChange={(e) => set('category', e.target.value)} data-testid="f-category">
+            <option value="">請選擇分類</option>
+            {catOptions.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
         </Field>
         <Field label="付款方式"><select className="input" value={f.payMethod} onChange={(e) => set('payMethod', e.target.value)}>{PAY.map((p) => <option key={p}>{p}</option>)}</select></Field>
         <Field label="寫入收支表" full>
