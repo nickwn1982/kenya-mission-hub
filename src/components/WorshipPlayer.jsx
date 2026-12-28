@@ -46,7 +46,7 @@ export default function WorshipPlayer({ ctx }) {
     if (!v) return;
     if (urlRef.current) { URL.revokeObjectURL(urlRef.current); urlRef.current = null; }
     if (cur?.blob) {
-      urlRef.current = URL.createObjectURL(cur.blob);
+      urlRef.current = URL.createObjectURL(cur.blob.type === 'video/mp4' ? cur.blob : new Blob([cur.blob], { type: 'video/mp4' }));
       v.src = urlRef.current;
       v.playbackRate = speed;
     } else {
@@ -112,10 +112,11 @@ export default function WorshipPlayer({ ctx }) {
       </div>
 
       <div className="text-sm text-muted">{song.sub}・{fmtTime(song.duration)}</div>
+      {song.note && <p className="text-sm rounded-lg bg-accent/10 px-2 py-1.5">{song.note}</p>}
 
       {cur ? (
         <>
-          <video ref={videoRef} preload="metadata" playsInline controls={false}
+          <video ref={videoRef} preload="auto" playsInline controls={false}
             className="w-full rounded-2xl bg-black aspect-video"
             onClick={toggle}
             onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)}
@@ -180,7 +181,7 @@ export default function WorshipPlayer({ ctx }) {
 
       {!USE_MOCK && downloadedCount < 3 && ctx.online && (
         <button className="btn-ghost w-full" onClick={downloadAll} disabled={!!busy} data-testid="worship-download-all">
-          {busy ? <><Loader2 className="animate-spin" size={18} />下載中{progress != null ? ` ${Math.round(progress * 100)}%` : '…'}</> : <><Download size={18} />一次下載三首（共約 17MB，出發前建議）</>}
+          {busy ? <><Loader2 className="animate-spin" size={18} />下載中{progress != null ? ` ${Math.round(progress * 100)}%` : '…'}</> : <><Download size={18} />一次下載三首（共約 32MB，出發前建議）</>}
         </button>
       )}
 

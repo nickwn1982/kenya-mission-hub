@@ -39,7 +39,8 @@ export async function downloadWorshipVideo(key, file, onProgress = () => {}) {
   if (!blob.size) throw new Error('下載到的影片是空的，請稍後再試');
   const row = {
     key,
-    blob: blob.type ? blob : new Blob([blob], { type: 'video/mp4' }),
+    // iPhone Safari 對 Blob 型別敏感：Drive 回傳型別不一律，強制標記 video/mp4，否則可能只有聲音沒畫面
+    blob: new Blob([blob], { type: 'video/mp4' }),
     name: file.name,
     driveId: file.id,
     modifiedTime: file.modifiedTime || '',

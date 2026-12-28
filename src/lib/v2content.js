@@ -5,16 +5,8 @@
 const env = import.meta.env;
 
 // ---------- 敬拜歌單 ----------
+// One Way 已併入兒童營敬拜影片播放器，不再重複列出
 export const WORSHIP_SETS = [
-  {
-    key: 'maasai',
-    title: '馬賽兒童營帶動唱',
-    sub: '只唱一首',
-    songs: [
-      { title: 'One Way（Hillsong Kids 歌詞版）', url: 'https://youtu.be/j6lrgIITgIk' },
-    ],
-    note: '12/10 群組定案：帶動唱只要〈One Way〉一首。',
-  },
   {
     key: 'sunday',
     title: '1/17 內羅畢靈糧堂主日敬拜',
