@@ -44,6 +44,7 @@ export default function Receipt({ ctx }) {
   const [perm, setPerm] = useState(null);
   const [cats, setCats] = useState([]);
   const fileRef = useRef(null);
+  const galleryRef = useRef(null);
   const set = (k, v) => setF((s) => ({ ...s, [k]: v }));
   const needLogin = !USE_MOCK && !ctx.user;
 
@@ -171,7 +172,10 @@ export default function Receipt({ ctx }) {
       {msg && done.length > 0 && msg.type !== 'err' && (
         <div className={`card p-4 space-y-3 ${msg.type === 'ok' ? 'border-green-600/40' : 'border-orange-400'}`} data-testid="next-banner">
           <div className="flex gap-2 text-sm">{msg.type === 'ok' ? <CheckCircle2 className="text-green-600 shrink-0" size={18} /> : <CloudUpload className="text-orange-500 shrink-0" size={18} />}<span className="break-all">{msg.text}</span></div>
-          <button className="btn-primary w-full text-lg" onClick={() => fileRef.current.click()} data-testid="shoot-next"><Camera />拍下一張（本次已送 {done.length} 張）</button>
+          <div className="grid grid-cols-2 gap-2">
+            <button className="btn-primary text-lg" onClick={() => fileRef.current.click()} data-testid="shoot-next"><Camera />拍下一張（已送 {done.length} 張）</button>
+            <button className="btn-ghost text-lg" onClick={() => galleryRef.current.click()} data-testid="upload-next"><ImagePlus />上傳下一張</button>
+          </div>
         </div>
       )}
       {needLogin && <div className="card p-4 text-sm">請先點右上角「登入」Google。離線時仍可拍照，單據會先存進待同步佇列。</div>}
@@ -191,17 +195,27 @@ export default function Receipt({ ctx }) {
         </div>
 
         <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPick} data-testid="camera-input" />
+        <input ref={galleryRef} type="file" accept="image/*" className="hidden" onChange={onPick} data-testid="gallery-input" />
         {preview ? (
           <div className="relative">
             <img src={preview} alt="單據預覽" className="w-full max-h-80 object-contain rounded-xl bg-black/5" />
             <span className="absolute bottom-2 left-2 text-xs bg-black/70 text-white rounded px-2 py-0.5">{fmtBytes(blob.size)}</span>
-            <button onClick={() => fileRef.current.click()} className="absolute bottom-2 right-2 btn !py-1.5 !px-3 text-sm bg-black/70 text-white"><RefreshCw size={14} />重拍</button>
+            <span className="absolute bottom-2 right-2 flex gap-2">
+              <button onClick={() => galleryRef.current.click()} className="btn !py-1.5 !px-3 text-sm bg-black/70 text-white" data-testid="replace-from-gallery"><ImagePlus size={14} />換一張</button>
+              <button onClick={() => fileRef.current.click()} className="btn !py-1.5 !px-3 text-sm bg-black/70 text-white"><RefreshCw size={14} />重拍</button>
+            </span>
           </div>
         ) : (
-          <button onClick={() => fileRef.current.click()} className="w-full h-40 rounded-2xl border-2 border-dashed border-accent text-accent flex flex-col items-center justify-center gap-2 font-black text-lg" data-testid="shoot">
-            <Camera size={40} />拍攝單據
-            <span className="text-xs font-normal text-muted flex items-center gap-1"><ImagePlus size={12} />電腦上可選擇圖片檔</span>
-          </button>
+          <div className="grid grid-cols-2 gap-2">
+            <button onClick={() => fileRef.current.click()} className="h-40 rounded-2xl border-2 border-dashed border-accent text-accent flex flex-col items-center justify-center gap-2 font-black text-lg" data-testid="shoot">
+              <Camera size={40} />拍攝單據
+              <span className="text-xs font-normal text-muted">紙本收據現場拍</span>
+            </button>
+            <button onClick={() => galleryRef.current.click()} className="h-40 rounded-2xl border-2 border-dashed border-line text-muted flex flex-col items-center justify-center gap-2 font-black text-lg" data-testid="upload">
+              <ImagePlus size={40} />從相簿上傳
+              <span className="text-xs font-normal">雲端發票／訂單截圖</span>
+            </button>
+          </div>
         )}
 
         <button onClick={() => runOcr()} disabled={!blob || !!busy} className="btn-ghost w-full" data-testid="ocr">

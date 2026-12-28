@@ -169,6 +169,10 @@ try {
 
   await step('單據快拍：電子發票 QR 自動辨識＋經手人對應登入者＋送出', async () => {
     await page.getByTestId('nav-receipt').click();
+    // 拍照走相機（capture），相簿上傳不帶 capture，手機才選得到既有截圖
+    assert.equal(await page.getByTestId('camera-input').getAttribute('capture'), 'environment');
+    assert.equal(await page.getByTestId('gallery-input').getAttribute('capture'), null, '相簿上傳不應強制開相機');
+    await page.getByTestId('upload').waitFor();
     assert.equal(await page.getByTestId('f-handler').inputValue(), '温國政', '經手人應自動對應登入者（溫→温）');
     const opts = await page.getByTestId('f-handler').locator('option').allInnerTexts();
     assert.ok(opts.includes('羅紫琳'), `經手人清單應含羅紫琳：${opts}`);
@@ -186,13 +190,13 @@ try {
     await page.getByTestId('next-banner').filter({ hasText: '已上傳' }).waitFor();
   });
 
-  await step('連續作業：拍下一張自動辨識（一般收據走 AI）', async () => {
-    await page.getByTestId('shoot-next').waitFor();
-    await page.getByTestId('camera-input').setInputFiles('scripts/test-receipt.jpg');
+  await step('連續作業：從相簿上傳下一張自動辨識（一般收據走 AI）', async () => {
+    await page.getByTestId('upload-next').waitFor();
+    await page.getByTestId('gallery-input').setInputFiles('scripts/test-receipt.jpg');
     await page.getByTestId('ocr-msg').filter({ hasText: 'AI 已辨識' }).waitFor({ timeout: 15000 });
     assert.ok((await page.getByTestId('f-item').inputValue()).includes('展示文具行'));
     await page.getByTestId('submit').click();
-    await page.getByTestId('next-banner').filter({ hasText: '本次已送 2 張' }).waitFor();
+    await page.getByTestId('next-banner').filter({ hasText: '已送 2 張' }).waitFor();
   });
 
   await step('飛航模式拍照 → 進入待同步佇列（橘色徽章）', async () => {

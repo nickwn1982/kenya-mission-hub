@@ -29,7 +29,8 @@ export const CONFIG = {
     fund: { id: env.VITE_SHEET_FUND_ID, tab: '收支明細', label: '2027 肯亞公積金收支表' },
   },
   // 格式：姓名 或 姓名|Gmail（逗號分隔），有 Gmail 時以登入帳號對應經手人
-  team: list(env.VITE_TEAM_LIST || env.VITE_TEAM_MEMBERS).map((t) => { const [name, email = ''] = t.split('|').map((x) => x.trim()); return { name, email: email.toLowerCase() }; }),
+  // 經手人姓名統一「温」（正式環境名單曾寫成「溫」，顯示／檔名／收支表都以此為準）
+  team: list(env.VITE_TEAM_LIST || env.VITE_TEAM_MEMBERS).map((t) => { const [name, email = ''] = t.split('|').map((x) => x.trim()); return { name: name.replace(/溫/g, '温'), email: email.toLowerCase() }; }),
   // 12/16 決議不再線上開會：主會議與 RPG Meet 連結皆不保留
   meet: [],
   rates: { TWD: 1, KES: Number(env.VITE_RATE_KES || 0.25), USD: Number(env.VITE_RATE_USD || 32) },
