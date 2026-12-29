@@ -12,7 +12,7 @@ import Checklist from '../components/v2/Checklist.jsx';
 
 const FOLDER_LABEL = { ...Object.fromEntries(FOLDER_HINTS.map((h) => [h.key, h.label])), receiptPre: '5-2 行前收據', receiptLocal: '5-3 肯亞當地單據' };
 
-const EXAMPLES = ['昨天肯亞短宣開會資料', '5-2 收據', '大衛與歌利亞劇本', '本週教案'];
+const EXAMPLES = ['昨天肯亞短宣開會資料', '5-2 收據', '約拿與大魚劇本', '本週教案'];
 
 const SUBS = [['overview', '總覽'], ['schedule', '營會行程'], ['checklist', '行前清單']];
 

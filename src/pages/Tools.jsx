@@ -109,7 +109,7 @@ function OfflinePack({ ctx }) {
       </div>
       {prog && <p className="text-xs text-muted truncate">正在下載：{prog.t}</p>}
       {err && <p className="text-sm text-warn">{err}</p>}
-      <p className="text-xs text-muted">包含：教案、3 齣聖經劇本、敬拜譜面、緊急聯絡、Sema 三語卡，並一併下載《約拿與大魚》中／英／史瓦希里語音檔（約 19MB，另存裝置）；不含影片，離線包總量上限 50MB（避免 iOS 自動清除）。</p>
+      <p className="text-xs text-muted">包含：教案、《約拿與大魚》劇本、敬拜譜面、緊急聯絡、Sema 三語卡，並一併下載《約拿與大魚》中／英／史瓦希里語音檔（約 19MB，另存裝置）；不含影片，離線包總量上限 50MB（避免 iOS 自動清除）。</p>
     </section>
   );
 }
