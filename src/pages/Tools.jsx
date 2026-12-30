@@ -3,6 +3,7 @@ import { DownloadCloud, Loader2, Trash2, FolderLock, FolderOpen, Languages, Phon
 import ThemeSwitch from '../components/ThemeSwitch.jsx';
 import AppGuide from '../components/AppGuide.jsx';
 import PersonalDocs from '../components/PersonalDocs.jsx';
+import MediaZone from '../components/MediaZone.jsx';
 import { syncOfflinePack, packMeta, packItems, clearPack } from '../lib/offline.js';
 import { folderOverview } from '../lib/data.js';
 import { onDbChange } from '../lib/db.js';
@@ -16,6 +17,7 @@ export default function Tools({ ctx, logout }) {
   return (
     <div className="space-y-4">
       <PersonalDocs ctx={ctx} />
+      <MediaZone ctx={ctx} />
       <AppGuide />
       <OfflineReady ctx={ctx} />
       <OfflinePack ctx={ctx} />

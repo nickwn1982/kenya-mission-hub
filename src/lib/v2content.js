@@ -47,8 +47,8 @@ export const ITINERARY = [
   { date: '2027-01-16', title: '抵達奈洛比', note: '過海關兩兩分開、迅速通關；買 SIM（牧師帶買）、市場採買、下午教會排練' },
   { date: '2027-01-17', title: '主日＋赴馬賽', note: '主日 10:00–12:00＋小組 12:00–12:40，下午赴馬賽；見證僅乃一＋雨儂' },
   { date: '2027-01-18', title: '馬賽品格營 Day 1 愛神', note: '名字傳球 God loves you｜團康：背背相傳／默契傳球王', offline: true, camp: 0 },
-  { date: '2027-01-19', title: '馬賽品格營 Day 2 愛自己', note: '擊倒歌利亞 You are special｜團康：蒙眼尋寶／信任導航王｜下午戲劇《約拿與大魚》（僅此一齣）', offline: true, camp: 1 },
-  { date: '2027-01-20', title: '馬賽品格營 Day 3 愛人', note: '救援球（分享射門加碼）｜成果發表頒獎，不排團康', offline: true, camp: 2 },
+  { date: '2027-01-19', title: '馬賽品格營 Day 2 愛自己', note: '擊倒歌利亞 You are brave｜團康：蒙眼尋寶／信任導航王｜下午戲劇《約拿與大魚》（僅此一齣）', offline: true, camp: 1 },
+  { date: '2027-01-20', title: '馬賽品格營 Day 3 愛人', note: '救援球（只能打腳 Legs；分享射門加碼）｜成果發表頒獎，不排團康', offline: true, camp: 2 },
   { date: '2027-01-21', title: 'Amboseli＋返回奈洛比', note: '上午 Amboseli National Park，下午返回奈洛比；補傳離線單據、整理照片' },
   { date: '2027-01-22', title: '家庭探訪＋難民桌遊', note: '上午華人家庭探訪、衣索比亞餐；16:00 前自由時間／購物或長頸鹿中心；16:00–18:00 難民桌遊《穿越邊界》' },
   { date: '2027-01-23', title: '回顧分享＋啟程返台', note: '上午回顧分享、買紀念品，午餐後赴機場' },
@@ -74,13 +74,16 @@ export const LESSON_LINKS = [
   { title: '球類教案可編輯 Word', url: 'https://docs.google.com/document/d/1yB7wgaiWvVgJJpp5eN3wp7gPs-tg2Wtk/edit?usp=drivesdk', note: 'Drive「1-1_2027正式教案與流程表」' },
   { title: '球類教案修訂版動畫講解（14 幕・5:19）', url: 'https://drive.google.com/file/d/1qmnRF24-xJzdMtP522rK5ZeTlJj6o8i7/view?usp=drivesdk', note: '已反映 12/29 定案：約 120 位孩子、五隊顏色、團康安排' },
   { title: 'YouTube 不公開播放清單「2027肯亞短宣-行前預備」', url: 'https://www.youtube.com/playlist?list=PLZegsVJZSU2U', note: '教案練習影片集中於此清單' },
-  { title: '第一天球類教案-愛神，名字傳球（7:01）', url: 'https://youtu.be/ybALRTxupeg', note: '繁體中文字幕軌可在播放器開啟；第二天、第三天與團康教案影片剪輯上傳中，完成後加入播放清單' },
+  { title: '第一天球類教案-愛神，名字傳球（7:01）', url: 'https://youtu.be/ybALRTxupeg', note: '繁體中文字幕軌可在播放器開啟' },
+  { title: '第二天球類教案-愛自己，擊倒歌利亞', url: 'https://youtu.be/h4hTls4UqJg', note: '口號定案 You are brave；修訂版上傳後連結將更新，以播放清單為準' },
+  { title: '第三天球類教案-愛人，救援球（含加碼射門）', url: 'https://youtu.be/xYe09u_jh2Q', note: '救援球只能打腳 Legs、合力運球已移除；修訂版上傳後連結將更新，以播放清單為準' },
+  { title: '團康教案', url: 'https://youtu.be/MJ6G-jJfMPw', note: 'Day1 背背相傳／Day2 蒙眼尋寶／Day3 成果發表不排團康' },
 ];
 
 const BALL = [
   '球類站 Day1 愛神：名字傳球（God loves you）',
-  '球類站 Day2 愛自己：擊倒歌利亞（You are special；You are brave 待確認）——紙杯／紙箱塔，只丟塔不丟人；大衛故事於遊戲前簡短介紹',
-  '球類站 Day3 愛人：救援球（分享射門為加碼遊戲；合力運球是否保留待確認）',
+  '球類站 Day2 愛自己：擊倒歌利亞（You are brave）——紙杯／紙箱塔，只丟塔不丟人；大衛故事於遊戲前簡短介紹',
+  '球類站 Day3 愛人：救援球（只能打腳 Legs；分享射門為加碼遊戲）',
 ];
 const GROUP = [
   '團康：背背相傳／默契傳球王',
