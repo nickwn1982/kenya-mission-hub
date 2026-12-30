@@ -27,6 +27,10 @@ const LINKS = [
 
 const POINTS = ['戰略性影像', '代禱需求影像', '主責牧者', '重要同工／關鍵會友', '教會環境', '工作記錄'];
 
+// 與 Google 表單「肯亞短宣照片影片上傳」一致：每批最多 10 個影音檔案、單檔上限 10 GB
+const BATCH_SIZE = 10;
+const MAX_FILE_BYTES = 10 * 1024 * 1024 * 1024;
+
 /** Drive resumable upload：先建 session，再以 XHR PUT 檔案本體回報進度（大影片適用） */
 async function resumableUpload(file, parentId, onProgress) {
   const token = accessToken();
@@ -78,13 +82,31 @@ export default function MediaZone({ ctx }) {
   const [items, setItems] = useState([]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [notice, setNotice] = useState('');
+  const [nextBatch, setNextBatch] = useState(1);
   const fileRef = useRef(null);
   const folder = FOLDERS.find((f) => f.key === folderKey) || FOLDERS[FOLDERS.length - 1];
 
   const pickFolder = (key) => { setFolderKey(key); localStorage.setItem('kmh.mediaFolder', key); };
   const addFiles = (list) => {
-    const added = [...list].map((file) => ({ id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, file, status: 'pending', progress: 0, error: '', link: '' }));
+    const files = [...list];
+    if (!files.length) return;
+    // 每批最多 10 檔：一次選超過 10 個自動分批，依序上傳，不直接失敗
+    const batchCount = Math.ceil(files.length / BATCH_SIZE);
+    const added = files.map((file, i) => ({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      file,
+      batch: nextBatch + Math.floor(i / BATCH_SIZE),
+      status: file.size > MAX_FILE_BYTES ? 'error' : 'pending',
+      progress: 0,
+      error: file.size > MAX_FILE_BYTES ? '超過單檔 10 GB 上限，無法上傳，請先壓縮或分割檔案。' : '',
+      link: '',
+    }));
     setItems((prev) => [...prev, ...added]);
+    setNextBatch((n) => n + batchCount);
+    setNotice(batchCount > 1
+      ? `已選 ${files.length} 檔，超過每批 ${BATCH_SIZE} 檔上限，已自動分為 ${batchCount} 批（第 ${nextBatch}–${nextBatch + batchCount - 1} 批），將依序上傳。`
+      : `已加入第 ${nextBatch} 批（${files.length}/${BATCH_SIZE} 檔）。`);
     if (fileRef.current) fileRef.current.value = '';
   };
   const patch = (id, p) => setItems((prev) => prev.map((it) => (it.id === id ? { ...it, ...p } : it)));
@@ -104,14 +126,21 @@ export default function MediaZone({ ctx }) {
     if (!ctx.user) { await ctx.login(); if (!accessToken()) { setErr('請先登入 Google 並勾選 Drive 授權，才能上傳。'); return; } }
     setBusy(true);
     try {
-      for (const it of items.filter((x) => x.status === 'pending' || x.status === 'error')) {
-        // 逐檔依序上傳，避免手機網路同時擠多支大影片
+      // 依批次、逐檔依序上傳，避免手機網路同時擠多支大影片
+      const queue = items
+        .filter((x) => (x.status === 'pending' || x.status === 'error') && x.file.size <= MAX_FILE_BYTES)
+        .sort((a, b) => a.batch - b.batch);
+      for (const it of queue) {
         // eslint-disable-next-line no-await-in-loop
         await uploadOne(it);
       }
+      if (queue.length) setNotice(`本批上傳處理完成。可以繼續選下一批（第 ${nextBatch} 批，每批最多 ${BATCH_SIZE} 檔）上傳，或檢查下方失敗項目按重試。`);
     } finally { setBusy(false); }
   };
-  const pendingCount = items.filter((x) => x.status === 'pending' || x.status === 'error').length;
+  const pendingItems = items.filter((x) => (x.status === 'pending' || x.status === 'error') && x.file.size <= MAX_FILE_BYTES);
+  const pendingCount = pendingItems.length;
+  const pendingBatches = [...new Set(pendingItems.map((x) => x.batch))].sort((a, b) => a - b);
+  const batches = [...new Set(items.map((x) => x.batch))].sort((a, b) => a - b);
 
   return (
     <section className="card p-4 space-y-3" data-testid="media-zone">
@@ -119,10 +148,14 @@ export default function MediaZone({ ctx }) {
 
       <div className="space-y-2">
         <h3 className="font-bold text-sm">上傳照片／影片到我的資料夾（6-1）</h3>
-        <label className="block text-xs text-muted" htmlFor="media-folder">選擇個人資料夾</label>
+        {ctx.user?.email && <p className="text-xs text-muted">電子郵件：{ctx.user.email}</p>}
+        <label className="block text-xs text-muted" htmlFor="media-folder">上傳者 *</label>
         <select id="media-folder" className="input" value={folderKey} onChange={(e) => pickFolder(e.target.value)} data-testid="media-folder">
-          {FOLDERS.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
+          {FOLDERS.map((f) => <option key={f.key} value={f.key}>{f.member || '未分類'}</option>)}
         </select>
+        <p className="text-xs text-muted">
+          每批最多上傳 {BATCH_SIZE} 個影音檔案（image 或 video），每個檔案大小上限 10 GB；可分批多次上傳（第一批、第二批、第三批…），一次選超過 {BATCH_SIZE} 個會自動分批依序上傳。檔案將上傳至 {folder.label} 資料夾。
+        </p>
         <input
           ref={fileRef}
           type="file"
@@ -134,16 +167,19 @@ export default function MediaZone({ ctx }) {
         />
         <div className="flex gap-2">
           <button className="btn-ghost flex-1" onClick={() => fileRef.current?.click()} disabled={busy}>
-            <FolderOpen size={16} />從相簿選擇照片／影片
+            <FolderOpen size={16} />選擇第 {nextBatch} 批照片／影片
           </button>
           <button className="btn-primary flex-1" onClick={uploadAll} disabled={busy || pendingCount === 0} data-testid="media-upload">
-            {busy ? <><Loader2 className="animate-spin" size={16} />上傳中…</> : <><UploadCloud size={16} />上傳{pendingCount ? `（${pendingCount} 檔）` : ''}</>}
+            {busy ? <><Loader2 className="animate-spin" size={16} />上傳中…</> : <><UploadCloud size={16} />上傳{pendingCount ? `（${pendingBatches.length > 1 ? `${pendingBatches.length} 批・` : ''}${pendingCount} 檔）` : ''}</>}
           </button>
         </div>
+        {notice && <p className="text-xs text-muted">{notice}</p>}
         {err && <p className="text-sm text-warn font-bold">{err}</p>}
-        {items.length > 0 && (
-          <ul className="space-y-2">
-            {items.map((it) => (
+        {items.length > 0 && batches.map((batch) => (
+          <div key={batch} className="space-y-2">
+            <h4 className="font-bold text-xs text-muted">第 {batch} 批（{items.filter((x) => x.batch === batch).length}/{BATCH_SIZE} 檔）</h4>
+            <ul className="space-y-2">
+            {items.filter((x) => x.batch === batch).map((it) => (
               <li key={it.id} className="text-sm border border-line rounded-xl p-2.5 space-y-1">
                 <div className="flex items-center gap-2">
                   {it.status === 'done' && <CheckCircle2 size={17} className="text-green-700 shrink-0" />}
@@ -151,7 +187,7 @@ export default function MediaZone({ ctx }) {
                   {it.status === 'uploading' && <Loader2 size={17} className="animate-spin text-accent shrink-0" />}
                   <span className="flex-1 min-w-0 truncate font-bold">{it.file.name}</span>
                   <span className="text-xs text-muted shrink-0">{fmtBytes(it.file.size)}</span>
-                  {it.status === 'error' && !busy && (
+                  {it.status === 'error' && !busy && it.file.size <= MAX_FILE_BYTES && (
                     <button className="text-accent font-bold flex items-center gap-0.5 shrink-0" onClick={() => uploadOne(it)}><RotateCcw size={14} />重試</button>
                   )}
                 </div>
@@ -168,8 +204,9 @@ export default function MediaZone({ ctx }) {
                 </div>
               </li>
             ))}
-          </ul>
-        )}
+            </ul>
+          </div>
+        ))}
         <p className="text-xs text-muted">上傳限制：需登入 Google 並在授權畫面勾選 Drive 權限；以登入者帳號上傳，對目標資料夾需有編輯權限（權限繼承 Drive 設定），無權限會顯示失敗原因。大影片請用 Wi-Fi 上傳，上傳中勿關閉 APP。</p>
       </div>
 
