@@ -72,7 +72,7 @@ export const CAMP_PEOPLE = ['國政', '玲芝', '玉雯', '紫琳', '乃一', '�
 export const LESSON_LINKS = [
   { title: '球類教案修訂版 PDF', url: 'https://drive.google.com/file/d/1RmTzyR2_dVv8v_CdtViEE-dPnkkIljfT/view?usp=drivesdk', note: 'Day1 愛神名字傳球／Day2 愛自己擊倒歌利亞／Day3 愛人救援球' },
   { title: '球類教案可編輯 Word', url: 'https://docs.google.com/document/d/1yB7wgaiWvVgJJpp5eN3wp7gPs-tg2Wtk/edit?usp=drivesdk', note: 'Drive「1-1_2027正式教案與流程表」' },
-  { title: '球類教案修訂版動畫講解（14 幕・5:19）', url: 'https://drive.google.com/file/d/1qmnRF24-xJzdMtP522rK5ZeTlJj6o8i7/view?usp=drivesdk', note: '已反映 12/29 定案：約 120 位孩子、五隊顏色、團康安排' },
+  { title: '球類教案三天主題版－修訂版動畫講解（13 幕・4:55）', url: 'https://drive.google.com/file/d/1qmnRF24-xJzdMtP522rK5ZeTlJj6o8i7/view?usp=drivesdk', note: '定案版：You are brave、合力運球移除、救援球只能打腳、隊輔、Light 螢光綠；也可在「劇本敬拜→教案」內嵌播放' },
   { title: 'YouTube 不公開播放清單「2027肯亞短宣-行前預備」', url: 'https://www.youtube.com/playlist?list=PLZegsVJZSU2U', note: '教案練習影片集中於此清單' },
   { title: '第一天球類教案-愛神，名字傳球（7:01）', url: 'https://youtu.be/ybALRTxupeg', note: 'God loves you；繁體中文字幕軌可在播放器開啟' },
   { title: '第二天球類教案-愛自己，擊倒歌利亞（6:15）', url: 'https://youtu.be/2c7JJB3_ZDE', note: '口號定案 You are brave；繁體中文字幕軌可在播放器開啟' },

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Drama, BookOpen, Music, Loader2, Minus, Plus, Sun, Moon, Flame, MonitorSmartphone, CloudOff, FileText, ChevronDown } from 'lucide-react';
+import { ArrowLeft, Drama, BookOpen, Music, Loader2, Minus, Plus, Sun, Moon, Flame, MonitorSmartphone, CloudOff, FileText, ChevronDown, Play, ExternalLink, FolderOpen } from 'lucide-react';
 import { listReadables, loadDoc, listWorship, loadWorship } from '../lib/data.js';
 import { packItems } from '../lib/offline.js';
 import { MIME, openPdf } from '../lib/fileparse.js';
@@ -23,8 +23,52 @@ export default function Scripts({ ctx }) {
         ))}
       </div>
       {sub === 'worship' ? <><WorshipPlayer ctx={ctx} /><WorshipLinks online={ctx.online} /><h3 className="font-black px-1 pt-2">和弦／歌詞卡（可離線）</h3><WorshipList ctx={ctx} /></>
-        : <>{sub === 'drama' && <JonahPlayer ctx={ctx} />}<DocList group={sub} ctx={ctx} onOpen={setOpen} /></>}
+        : <>{sub === 'drama' && <JonahPlayer ctx={ctx} />}{sub === 'lesson' && <LessonAnimation ctx={ctx} />}<DocList group={sub} ctx={ctx} onOpen={setOpen} /></>}
     </div>
+  );
+}
+
+/** 球類教案修訂版動畫講解：Drive preview 內嵌播放（點按才載入，離線不白屏），直連按鈕為主要入口 */
+const ANIMATION_ID = '1qmnRF24-xJzdMtP522rK5ZeTlJj6o8i7';
+function LessonAnimation({ ctx }) {
+  const [play, setPlay] = useState(false);
+  const links = [
+    { title: '在 Drive 開啟動畫', url: `https://drive.google.com/file/d/${ANIMATION_ID}/view?usp=drivesdk`, primary: true },
+    { title: '正式教案資料夾（1-1_2027正式教案與流程表）', url: 'https://drive.google.com/drive/folders/1EGxI_PiOs8_29zsivyNZPh0vNwF9Vgtn' },
+    { title: '球類教案修訂版 PDF', url: 'https://drive.google.com/file/d/1RmTzyR2_dVv8v_CdtViEE-dPnkkIljfT/view?usp=drivesdk' },
+    { title: '球類教案可編輯 Word', url: 'https://docs.google.com/document/d/1yB7wgaiWvVgJJpp5eN3wp7gPs-tg2Wtk/edit?usp=drivesdk' },
+  ];
+  return (
+    <section className="card p-4 space-y-3" data-testid="lesson-animation">
+      <h3 className="font-black flex items-center gap-2"><Play size={18} />球類教案三天主題版－修訂版動畫講解（4:55）</h3>
+      <p className="text-xs text-muted">13 幕定案版：You are brave、合力運球移除、救援球只能打腳、隊輔、不用紙箱、Light 螢光綠；Day1 收尾「神愛我們，神永遠會記得我們是誰和我們的名字」。</p>
+      {play ? (
+        <div className="aspect-video w-full overflow-hidden rounded-xl bg-black">
+          <iframe
+            src={`https://drive.google.com/file/d/${ANIMATION_ID}/preview`}
+            title="球類教案三天主題版－修訂版動畫講解"
+            className="h-full w-full border-0"
+            allow="autoplay; fullscreen"
+            allowFullScreen
+            loading="lazy"
+          />
+        </div>
+      ) : (
+        <button onClick={() => setPlay(true)} disabled={!ctx.online} className="btn-primary w-full" data-testid="lesson-animation-play">
+          <Play size={18} />{ctx.online ? '在 APP 內播放動畫解說' : '離線中，連網後可播放'}
+        </button>
+      )}
+      <div className="space-y-2">
+        {links.map((l) => (
+          <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer"
+            className={`${l.primary ? 'btn-primary' : 'btn-ghost'} w-full !justify-start text-sm`}>
+            {l.title.includes('資料夾') ? <FolderOpen size={16} className="shrink-0" /> : <ExternalLink size={16} className="shrink-0" />}
+            <span className="text-left">{l.title}</span>
+          </a>
+        ))}
+      </div>
+      <p className="text-xs text-muted">若內嵌播放被手機瀏覽器擋下或無法全螢幕，請用「在 Drive 開啟動畫」觀看。</p>
+    </section>
   );
 }
 
