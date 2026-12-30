@@ -12,13 +12,13 @@ export default function Rehearsals({ member }) {
   if (!list.length) return null;
   return (
     <section className="card p-4 space-y-3" data-testid="rehearsals">
-      <h2 className="font-black flex items-center gap-2"><CalendarDays size={18} />行前排練</h2>
+      <h2 className="font-black flex items-center gap-2"><CalendarDays size={18} />行前排練與提醒</h2>
       <ul className="space-y-2">
         {list.map((r) => {
           const n = daysBetween(today, parseYmd(r.date));
           const Icon = iconOf(r.title);
           return (
-            <li key={r.date} className="flex items-start gap-3">
+            <li key={r.date + r.title} className="flex items-start gap-3">
               <Icon size={18} className="text-accent mt-1 shrink-0" />
               <div className="flex-1 min-w-0">
                 <div className="font-bold">{fmtMD(r.date)} {r.time && <span className="font-normal">{r.time}</span>}</div>

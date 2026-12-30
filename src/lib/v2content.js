@@ -32,40 +32,65 @@ export const VENUE = {
 
 // 12/16 會議決議：不再線上開會，改每週實體實作／彩排；各負責人先備妥材料道具
 export const REHEARSALS = [
-  { date: '2026-12-27', time: '15:00', title: '實體練習', note: '帶已購買／捐贈物資來分配行李（牙刷120支、假牙5套、鉛筆390支、橡皮擦390個、足球7顆）；後續收到的物資陸續帶來分配，勿等1/15到機場才分（乃一提醒）', venue: true },
-  { date: '2027-01-05', time: '19:00', title: '實體練習', venue: true },
-  { date: '2027-01-06', time: '課前', title: '提早到教室演練', note: '集合時間待確認；比照戶外：用充電藍牙喇叭', venue: false },
-  { date: '2027-01-10', time: '15:00', title: '出發前實體演練', venue: true },
+  { date: '2026-12-31', time: '', title: '手冊最終確認送印', note: '16 頁定版後匯出印刷 PDF（A4 設計、印刷店縮印 A5 騎馬釘）；1/6 取件', venue: false },
+  { date: '2027-01-05', time: '19:00', title: '實體練習', note: '確認孩子確切人數（約 120 位）；帶球類／團康教案與道具、已募物資分配行李', venue: true },
+  { date: '2027-01-06', time: '課前', title: '提早到教室演練＋手冊取件', note: '集合時間待確認；比照戶外：用充電藍牙喇叭；財務奉獻請於 1/6 前交給隊員', venue: false },
+  { date: '2027-01-10', time: '15:00', title: '出發前實體演練', note: '帶球類／團康教案紙本與道具（記號盤、泡棉球、哨子、沙包、紙杯、眼罩）、已募物資分配行李，勿等 1/15 機場才分', venue: true },
+  { date: '2027-01-12', time: '晚上', title: '平板離線資料下載', note: '下載手冊／行程／教案／劇本／敬拜譜等離線參考，飛航模式抽查 APP 與平板可離線開啟；隊員重新同步離線包移除舊劇本', venue: false },
+  { date: '2027-01-14', time: '晚上', title: '充電與打包', note: '平板、手機、相機全部充電；平板與證件放隨身行李，eTA 紙本夾護照', venue: false },
+  { date: '2027-01-15', time: '08:45', title: '桃園機場集合出發', note: '第二航廈 3 樓香港航空 25 號報到櫃檯前集合（最晚 09:00）；HX253 11:45 起飛', venue: false },
 ];
 
 // ---------- 9 日總行程 ----------
 export const ITINERARY = [
-  { date: '2027-01-15', title: '台灣出發', note: '機場集合（時間依機票）；物資行李請事先分配好，勿留到機場才分；電子簽證紙本夾護照' },
-  { date: '2027-01-16', title: '抵達奈洛比', note: '過海關兩兩分開、迅速通關；換匯、調時差' },
-  { date: '2027-01-17', title: '內羅畢靈糧堂主日', note: '主日敬拜 5 首＋講道《真正高品質的人生》' },
-  { date: '2027-01-18', title: '馬賽品格營 Day 1', note: '約拿與大魚｜無電無網', offline: true, camp: 0 },
-  { date: '2027-01-19', title: '馬賽品格營 Day 2', note: '大衛與歌利亞｜無電無網', offline: true, camp: 1 },
-  { date: '2027-01-20', title: '馬賽品格營 Day 3', note: '好撒瑪利亞人｜無電無網', offline: true, camp: 2 },
-  { date: '2027-01-21', title: '返回奈洛比', note: '補傳離線單據、整理照片' },
-  { date: '2027-01-22', title: '奈洛比家庭探訪', note: '家庭探訪＋難民桌遊《穿越邊界》；司庫結帳' },
-  { date: '2027-01-23', title: '返抵台灣', note: '' },
+  { date: '2027-01-15', title: '台灣出發', note: '08:45 桃園機場第二航廈 3 樓香港航空 25 號報到櫃檯前集合（最晚 09:00），HX253 11:45 起飛；物資行李事先分配好，勿留到機場才分；電子簽證紙本夾護照' },
+  { date: '2027-01-16', title: '抵達奈洛比', note: '過海關兩兩分開、迅速通關；買 SIM（牧師帶買）、市場採買、下午教會排練' },
+  { date: '2027-01-17', title: '主日＋赴馬賽', note: '主日 10:00–12:00＋小組 12:00–12:40，下午赴馬賽；見證僅乃一＋雨儂' },
+  { date: '2027-01-18', title: '馬賽品格營 Day 1 愛神', note: '名字傳球 God loves you｜團康：背背相傳／默契傳球王', offline: true, camp: 0 },
+  { date: '2027-01-19', title: '馬賽品格營 Day 2 愛自己', note: '擊倒歌利亞 You are special｜團康：蒙眼尋寶／信任導航王｜下午戲劇《約拿與大魚》（僅此一齣）', offline: true, camp: 1 },
+  { date: '2027-01-20', title: '馬賽品格營 Day 3 愛人', note: '救援球（分享射門加碼）｜成果發表頒獎，不排團康', offline: true, camp: 2 },
+  { date: '2027-01-21', title: 'Amboseli＋返回奈洛比', note: '上午 Amboseli National Park，下午返回奈洛比；補傳離線單據、整理照片' },
+  { date: '2027-01-22', title: '家庭探訪＋難民桌遊', note: '上午華人家庭探訪、衣索比亞餐；16:00 前自由時間／購物或長頸鹿中心；16:00–18:00 難民桌遊《穿越邊界》' },
+  { date: '2027-01-23', title: '回顧分享＋啟程返台', note: '上午回顧分享、買紀念品，午餐後赴機場' },
+  { date: '2027-01-24', title: '抵達台灣', note: 'HX260 18:20 抵桃園第二航廈' },
 ];
 
 // ---------- 馬賽 3 天品格營 ----------
-export const CAMP_FRAME = ['零電力', '5 色小隊（紅黃藍綠紫）', '每日 100–130 人・每隊 20–26 人（帶隊待確認）', '上下午各 2.5 小時'];
+export const CAMP_FRAME = [
+  '約 120 位 5–8 歲孩子（確切人數 1/5 確認，可能僅 2 位當地老師）',
+  '五隊 Red／Green／Pink／Light／Blue',
+  '馬賽戶外教室，距住宿約 1.5 小時；營會開始／出發時間待牧師回覆',
+  '全日版 10:00–15:00 為主，半日版 9:00–12:00 備案',
+  '早餐 08:00–09:00、晚餐 18:30–19:30、檢討 19:30–21:00；住宿含三餐',
+  'No sweeties：營會期間不吃東西，不直接給孩子糖果或錢',
+];
 
 // 篩選用短名（對應 CONFIG.team 的全名：包含即可）
 export const CAMP_PEOPLE = ['國政', '玲芝', '玉雯', '紫琳', '乃一', '雨儂', '博涵'];
 
-const BALL = [
-  ['名字傳球', 'God loves you'],
-  ['擊倒歌利亞', 'You are special'],
-  ['合力運球', 'Love your neighbor'],
+// 球類教案三天主題版（修訂版，12/29 定案同步）與團康教案連結
+export const LESSON_LINKS = [
+  { title: '球類教案修訂版 PDF', url: 'https://drive.google.com/file/d/1RmTzyR2_dVv8v_CdtViEE-dPnkkIljfT/view?usp=drivesdk', note: 'Day1 愛神名字傳球／Day2 愛自己擊倒歌利亞／Day3 愛人救援球' },
+  { title: '球類教案可編輯 Word', url: 'https://docs.google.com/document/d/1yB7wgaiWvVgJJpp5eN3wp7gPs-tg2Wtk/edit?usp=drivesdk', note: 'Drive「1-1_2027正式教案與流程表」' },
+  { title: '球類教案修訂版動畫講解（14 幕・5:19）', url: 'https://drive.google.com/file/d/1qmnRF24-xJzdMtP522rK5ZeTlJj6o8i7/view?usp=drivesdk', note: '已反映 12/29 定案：約 120 位孩子、五隊顏色、團康安排' },
+  { title: 'YouTube 不公開播放清單「2027肯亞短宣-行前預備」', url: 'https://www.youtube.com/playlist?list=PLZegsVJZSU2U', note: '教案練習影片集中於此清單' },
+  { title: '第一天球類教案-愛神，名字傳球（7:01）', url: 'https://youtu.be/ybALRTxupeg', note: '繁體中文字幕軌可在播放器開啟；第二天、第三天與團康教案影片剪輯上傳中，完成後加入播放清單' },
 ];
-const DRAMA = [
-  { title: '約拿與大魚', detail: '正常速度音檔（錄音已放慢）＋前後互動，共 30 分鐘；雨儂導演、玲芝大魚造型' },
-  { title: '大衛與歌利亞', detail: '導演及彩排時間待確認' },
-  { title: '好撒瑪利亞人', detail: '玉雯負責，彩排時間待確認' },
+
+const BALL = [
+  '球類站 Day1 愛神：名字傳球（God loves you）',
+  '球類站 Day2 愛自己：擊倒歌利亞（You are special；You are brave 待確認）——紙杯／紙箱塔，只丟塔不丟人；大衛故事於遊戲前簡短介紹',
+  '球類站 Day3 愛人：救援球（分享射門為加碼遊戲；合力運球是否保留待確認）',
+];
+const GROUP = [
+  '團康：背背相傳／默契傳球王',
+  '團康：蒙眼尋寶／信任導航王（共用眼罩可，須無砂眼／紅眼）',
+  '成果發表頒獎，不排團康（立水瓶為備案）',
+];
+const CAMP_NOTES = [
+  '洗手衛教（Day1）；手作 Day1 下午（負責人待紫琳確認）；紅背心向木柵基督徒聚會借',
+  'Day2 11:30 有獎徵答／遊戲待確認（禮物彩虹筆＋尺各 30，待補買）；下午戲劇僅《約拿與大魚》一齣；競賽積分制待團隊定案',
+  '刷牙衛教（Day3）；手作 Day3 下午（負責人待紫琳確認）；頒獎點心每隊一袋、當地購買',
 ];
 
 export const CAMP_DAYS = [0, 1, 2].map((i) => ({
@@ -73,33 +98,37 @@ export const CAMP_DAYS = [0, 1, 2].map((i) => ({
   date: ['2027-01-18', '2027-01-19', '2027-01-20'][i],
   slots: [
     {
-      key: 'am', label: '上午',
+      key: 'am', label: '上午（全日版 10:00–15:00；半日版 9:00–12:00 備案）',
       tasks: [
-        { text: '破冰帶動唱〈One Way〉（雨儂簡化動作帶領）', who: ['雨儂'] },
-        { text: `球類站：${BALL[i][0]}（${BALL[i][1]}）`, who: ['國政'] },
-        { text: '團隊合作／團康遊戲站', who: ['玲芝'] },
+        { text: '敬拜《一切歌頌讚美》＋《Jesus Loves Me》、One Way 帶動唱', who: ['雨儂'] },
+        { text: BALL[i], who: ['國政'] },
+        { text: GROUP[i], who: ['玲芝'] },
         { text: '猜拳貪食蛇／橡皮筋跳繩', who: ['紫琳'] },
-        { text: 'Tower 高塔遊戲', who: ['玉雯'] },
-        { text: '手作站：十字架吊飾（約 20 分鐘）', who: ['玉雯'] },
+        { text: '手作：Tower／十字架吊飾（負責人待紫琳確認）', who: [] },
       ],
-      note: '5 小隊分組輪站（帶隊人員及識別方式待確認）',
+      note: '五隊 Red／Green／Pink／Light／Blue 分組輪站；紙杯攻防戰已取消（危險）',
     },
     {
       key: 'noon', label: '中午',
-      tasks: [{ text: '發放點心（麵包／切半香蕉；份數依每日 100–130 人上限待確認）', who: [] }],
-      alert: '隊員用餐請避開孩子（大樹下或車上）',
+      tasks: [{ text: '兒童營午餐（當地購買，份數依 1/5 確認人數）', who: [] }],
+      alert: 'No sweeties：營會期間不吃東西，不直接給孩子糖果或錢；隊員用餐避開孩子',
     },
     {
       key: 'pm', label: '下午',
-      tasks: [
-        { text: `樹蔭下聖經默劇：${DRAMA[i].title}${DRAMA[i].detail ? `（${DRAMA[i].detail}）` : ''}`, who: [] },
-        { text: '口腔衛生（刷牙）＋洗手衛教，發放牙刷／鉛筆／橡皮擦／貼紙', who: ['乃一'] },
-      ],
+      tasks: i === 1
+        ? [
+            { text: '戲劇《約拿與大魚》（僅此一齣，Day2 下午；三語音檔正常速度）', who: [] },
+            { text: CAMP_NOTES[i], who: [] },
+          ]
+        : [
+            { text: CAMP_NOTES[i], who: [] },
+            { text: i === 0 ? '洗手衛教，發放物資依分配' : '刷牙衛教，發放牙刷等物資', who: ['乃一'] },
+          ],
     },
     {
       key: 'night', label: '晚間',
-      tasks: [{ text: '全隊擘餅與靈修回顧', who: [] }],
-      alert: '提醒：自備個人餅杯',
+      tasks: [{ text: '晚餐 18:30–19:30；檢討 19:30–21:00；全隊擘餅與靈修回顧（自備個人餅杯）', who: [] }],
+      alert: '足球 6 顆、泡棉球 3 顆足夠；沙包已取回',
     },
   ],
 }));
@@ -123,8 +152,8 @@ export const CHECKLIST = [
       { id: 'money-usd', text: '備妥新版 100 美元大鈔（勿帶舊版）' },
       { id: 'money-prepay', text: '預繳美金現金交財務（李玉雯）統一支付當地費用' },
       { id: 'money-sheet', text: '在共編《2027肯亞短宣需求物資清單》填自己的頁籤（不另開新檔）', link: 'supply' },
-      { id: 'money-luggage', text: '捐贈物資陸續收到就帶到練習分配行李', sub: '12/27先帶：牙刷120支、假牙5套、鉛筆390支、橡皮擦390個、足球7顆；勿等1/15機場分配' },
-      { id: 'money-ball', text: '足球為4號球（7顆，已募得，勿打氣攜帶）', sub: '球針／打氣筒為通用規格，4號球可用；到肯亞再打氣' },
+      { id: 'money-luggage', text: '捐贈物資陸續收到就帶到練習分配行李', sub: '牙刷120支、假牙5套、鉛筆390支、橡皮擦390個、足球6顆足夠（另有泡棉球3顆）；勿等1/15機場分配' },
+      { id: 'money-ball', text: '足球6顆足夠（勿打氣攜帶）、泡棉球3顆足夠、沙包已取回', sub: '球針／打氣筒為通用規格，到肯亞再打氣；有獎徵答禮物彩虹筆＋尺各30待補買；紅背心向木柵基督徒聚會借' },
     ],
   },
   {
@@ -138,6 +167,16 @@ export const CHECKLIST = [
       { id: 'health-swim', text: '泳衣（馬賽豪華露營區）' },
       { id: 'health-bag', text: '個人衣物限 1 件（車內空間吃緊）' },
       { id: 'health-plug', text: '英規（G 型）轉接頭，建議帶 2 個', sub: '肯亞 230V・50Hz，台灣插頭不能直接用（博涵牧師提醒）', plug: true },
+    ],
+  },
+  {
+    key: 'prep', title: '近期行前提醒（12/30 更新）',
+    items: [
+      { id: 'prep-handbook', text: '12/31 手冊最終確認送印，1/6 取件檢查' },
+      { id: 'prep-donation', text: '財務奉獻請於 1/6 前交給隊員' },
+      { id: 'prep-rehearsal', text: '1/5 19:00、1/6 課前（集合時間待確認）、1/10 15:00 台北基督之家・幸福里排練', sub: '1/10 帶球類／團康教案紙本與道具、已募物資分配行李' },
+      { id: 'prep-offline', text: '重新同步 APP 離線包（移除舊劇本，僅留《約拿與大魚》）', sub: '1/12 晚平板離線下載＋飛航模式抽查；1/14 晚充電、平板放隨身行李' },
+      { id: 'prep-meet', text: '1/15 08:45 桃園機場第二航廈 3 樓香港航空 25 號櫃檯集合（最晚 09:00）' },
     ],
   },
   {

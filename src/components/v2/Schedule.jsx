@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { WifiOff, AlertTriangle, Users } from 'lucide-react';
-import { ITINERARY, CAMP_DAYS, CAMP_FRAME, CAMP_PEOPLE } from '../../lib/v2content.js';
+import { WifiOff, AlertTriangle, Users, ExternalLink, BookOpen } from 'lucide-react';
+import { ITINERARY, CAMP_DAYS, CAMP_FRAME, CAMP_PEOPLE, LESSON_LINKS } from '../../lib/v2content.js';
 import { fmtMD, ymd } from '../../lib/dates.js';
 import { useLocalState } from '../../lib/hooks.js';
 import { matchMember, normName } from '../../lib/config.js';
@@ -11,13 +11,13 @@ function guessMe(user) {
   return CAMP_PEOPLE.find((p) => full.includes(normName(p))) || '';
 }
 
-/** 營會行程：9 日總行程 ／ 馬賽 3 天品格營（純靜態，100% 離線可用） */
+/** 營會行程：10 日總行程 ／ 馬賽 3 天品格營（純靜態，100% 離線可用） */
 export default function Schedule({ ctx }) {
   const [view, setView] = useLocalState('kmh.scheduleView', 'trip');
   return (
     <div className="space-y-3">
       <div className="flex gap-1 p-1 card" role="tablist">
-        {[['trip', '9 日總行程'], ['camp', '馬賽 3 天品格營']].map(([k, l]) => (
+        {[['trip', '10 日總行程'], ['camp', '馬賽 3 天品格營']].map(([k, l]) => (
           <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)} data-testid={`sched-${k}`}
             className={`flex-1 py-2 rounded-xl text-sm font-bold ${view === k ? 'bg-accent text-accentInk' : 'text-muted'}`}>{l}</button>
         ))}
@@ -67,6 +67,23 @@ function Camp({ ctx }) {
       <div className="sticky top-[57px] z-10 rounded-xl px-3 py-2 bg-accent text-accentInk shadow text-[13px] font-bold leading-snug" data-testid="camp-frame">
         {CAMP_FRAME.join('｜')}
       </div>
+
+
+      {/* 球類／團康教案與影片連結（12/30 更新） */}
+      <section className="card p-4" data-testid="lesson-links">
+        <h3 className="font-black mb-2 flex items-center gap-2"><BookOpen size={18} />球類／團康教案與影片</h3>
+        <ul className="space-y-2">
+          {LESSON_LINKS.map((l) => (
+            <li key={l.url}>
+              <a href={l.url} target="_blank" rel="noopener noreferrer" className="btn-ghost w-full !justify-start text-sm">
+                <ExternalLink size={16} className="shrink-0" /><span className="text-left">{l.title}</span>
+              </a>
+              {l.note && <p className="text-xs text-muted mt-1 ml-1">{l.note}</p>}
+            </li>
+          ))}
+        </ul>
+        <p className="text-xs text-muted mt-2">團康：Day1 背背相傳／默契傳球王、Day2 蒙眼尋寶／信任導航王、Day3 成果發表頒獎不排團康（立水瓶備案）；紙杯攻防戰已取消。</p>
+      </section>
 
       <div className="grid grid-cols-3 gap-1 p-1 card">
         {CAMP_DAYS.map((d, i) => (
